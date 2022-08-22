@@ -17,8 +17,8 @@ module.exports = (sequelize, DataTypes) => {
   }
   Order.init(
 		{
-			userId: DataTypes.INTEGER,
-			itemId: DataTypes.INTEGER,
+			UserId: DataTypes.INTEGER,
+			ItemId: DataTypes.INTEGER,
 			price: DataTypes.INTEGER,
 			statusPayment: DataTypes.STRING,
 		},
