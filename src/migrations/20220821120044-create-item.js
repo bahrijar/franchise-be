@@ -23,11 +23,11 @@ module.exports = {
 			image: {
 				type: Sequelize.STRING,
 			},
-			userId: {
+			UserId: {
 				allowNull: false,
 				type: Sequelize.INTEGER,
 			},
-			brandId: {
+			BrandId: {
 				allowNull: false,
 				type: Sequelize.INTEGER,
 			},
