@@ -17,8 +17,8 @@ module.exports = (sequelize, DataTypes) => {
 	Item.init(
 		{
 			name: DataTypes.STRING,
-			quantity: DataTypes.INTEGER,
 			price: DataTypes.BIGINT,
+			description: DataTypes.TEXT,
 			image: DataTypes.STRING,
 			userId: DataTypes.INTEGER,
 			brandId: DataTypes.INTEGER,
@@ -26,6 +26,7 @@ module.exports = (sequelize, DataTypes) => {
 		{
 			sequelize,
 			modelName: "Item",
+			paranoid: true
 		}
 	);
 	return Item;

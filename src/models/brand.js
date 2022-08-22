@@ -14,11 +14,15 @@ module.exports = (sequelize, DataTypes) => {
       Brand.hasMany(models.Item);
     }
   }
-  Brand.init({
-    name: DataTypes.STRING
-  }, {
-    sequelize,
-    modelName: 'Brand',
-  });
+  Brand.init(
+		{
+			name: DataTypes.STRING,
+		},
+		{
+			sequelize,
+			modelName: "Brand",
+			paranoid: true,
+		}
+	);
   return Brand;
 };

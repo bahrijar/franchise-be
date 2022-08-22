@@ -15,14 +15,18 @@ module.exports = (sequelize, DataTypes) => {
       Order.belongsTo(models.Item)
     }
   }
-  Order.init({
-    userId: DataTypes.INTEGER,
-    itemId: DataTypes.INTEGER,
-    price: DataTypes.INTEGER,
-    statusPayment: DataTypes.STRING
-  }, {
-    sequelize,
-    modelName: 'Order',
-  });
+  Order.init(
+		{
+			userId: DataTypes.INTEGER,
+			itemId: DataTypes.INTEGER,
+			price: DataTypes.INTEGER,
+			statusPayment: DataTypes.STRING,
+		},
+		{
+			sequelize,
+			modelName: "Order",
+			paranoid: true,
+		}
+	);
   return Order;
 };
