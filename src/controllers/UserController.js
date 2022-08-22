@@ -6,10 +6,10 @@ class UserController {
 		const t = await sequelize.transaction();
 
 		try {
-			const { username, password } = req.body;
+			const { email, password } = req.body;
 			const _res = await User.findOne({
 				where: {
-					username,
+					email,
 					password,
 				},
 				transaction: t,
@@ -33,9 +33,9 @@ class UserController {
 	static async register(req, res) {
 		const t = await sequelize.transaction();
 		try {
-			const { username, password, name } = req.body;
+			const { email, password, name } = req.body;
 			const _res = await User.create(
-				{ username, password, name },
+				{ email, password, name },
 				{ transaction: t }
 			);
 			await t.commit();
