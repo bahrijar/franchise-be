@@ -29,7 +29,8 @@ class BrandController {
 			}
 
 			const brands = await Brand.findAndCountAll({
-				include: populate && populate.split(",").map((x) => sequelize.models[x]),
+				include:
+					populate && populate.split(",").map((x) => sequelize.models[x]),
 				where,
 				limit,
 				offset,
@@ -47,7 +48,13 @@ class BrandController {
 	static async findOne(req, res) {
 		try {
 			const { id } = req.params;
-			const _res = await Brand.findOne({ where: { id } });
+			const { populate } = req.query;
+			
+			const _res = await Brand.findOne({
+				include:
+					populate && populate.split(",").map((x) => sequelize.models[x]),
+				where: { id },
+			});
 
 			if (_res !== null) {
 				res.status(200).json({ message: "OK", data: _res });
@@ -62,22 +69,24 @@ class BrandController {
 	static async create(req, res) {
 		const t = await sequelize.transaction();
 		try {
-			const { data } = req.body;
-			let imageId = null;
+			let { data } = req.body;
 
-			if (req.file) {
-				const _resUpload = await Upload.create(
-					{
-						path: req.file.path.replace(/\\/g, "/"),
-						filename: req.file.filename,
-					},
-					{ transaction: t }
-				);
-				imageId = _resUpload.id;
+			data = JSON.parse(data);
+
+			if (!req.file) {
+				throw new Error("Image cannot be empty");
 			}
 
+			const _resUpload = await Upload.create(
+				{
+					path: req.file.path.replace(/\\/g, "/"),
+					filename: req.file.filename,
+				},
+				{ transaction: t }
+			);
+
 			const _res = await Brand.create(
-				{ ...JSON.parse(data), imageId },
+				{ ...data, imageId: _resUpload.id },
 				{ transaction: t }
 			);
 
@@ -93,20 +102,26 @@ class BrandController {
 		const t = await sequelize.transaction();
 		try {
 			const { id } = req.params;
-			const { data } = req.body;
+			let { data } = req.body;
 
-			const obj = {
-				...data,
-			};
+			data = JSON.parse(data);
 
 			if (req.file) {
-				obj = {
-					...obj,
-					image: req.file.path.replace(/\\/g, "/"),
-				};
+				await Upload.update(
+					{
+						path: req.file.path.replace(/\\/g, "/"),
+						filename: req.file.filename,
+					},
+					{
+						where: {
+							id: data.imageId,
+						},
+						transaction: t,
+					}
+				);
 			}
 
-			const _res = await Brand.update(obj, {
+			const _res = await Brand.update(data, {
 				where: { id },
 				transaction: t,
 			});

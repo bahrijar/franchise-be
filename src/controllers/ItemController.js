@@ -1,5 +1,5 @@
 const { Op } = require("sequelize");
-const { Item, Brand, sequelize } = require("../models");
+const { Item, Upload, sequelize } = require("../models");
 const { getPagination, getPagingData } = require("../utils");
 
 class ItemController {
@@ -73,7 +73,29 @@ class ItemController {
 	static async create(req, res) {
 		const t = await sequelize.transaction();
 		try {
-			const _res = await Item.create(req.body, { transaction: t });
+			let { data } = req.body;
+
+			data = JSON.parse(data);
+
+			if (!req.file) {
+				throw new Error("Image cannot be empty");
+			}
+
+			const _resUpload = await Upload.create(
+				{
+					path: req.file.path.replace(/\\/g, "/"),
+					filename: req.file.filename,
+				},
+				{ transaction: t }
+			);
+
+			const _res = await Item.create(
+				{
+					...data,
+					imageId: _resUpload.id,
+				},
+				{ transaction: t }
+			);
 			await t.commit();
 			res.status(200).json({ message: "OK", data: _res });
 		} catch (error) {
@@ -86,7 +108,26 @@ class ItemController {
 		const t = await sequelize.transaction();
 		try {
 			const { id } = req.params;
-			const _res = await Item.update(req.body, {
+			let { data } = req.body;
+
+			data = JSON.parse(data);
+
+			if (req.file) {
+				await Upload.update(
+					{
+						path: req.file.path.replace(/\\/g, "/"),
+						filename: req.file.filename,
+					},
+					{
+						where: {
+							id: data.imageId,
+						},
+						transaction: t,
+					}
+				);
+			}
+
+			const _res = await Item.update(data, {
 				where: { id },
 				transaction: t,
 			});

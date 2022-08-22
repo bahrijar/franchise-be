@@ -20,7 +20,7 @@ module.exports = (sequelize, DataTypes) => {
 			name: DataTypes.STRING,
 			price: DataTypes.BIGINT,
 			description: DataTypes.TEXT,
-			image: DataTypes.STRING,
+			imageId: DataTypes.INTEGER,
 			UserId: DataTypes.INTEGER,
 			BrandId: DataTypes.INTEGER,
 		},
