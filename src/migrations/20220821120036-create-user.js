@@ -20,10 +20,10 @@ module.exports = {
 				type: Sequelize.STRING,
 				allowNull: false,
 			},
-      role: {
-        allowNull: false,
-        type: Sequelize.ENUM("user", "franchise", "admin"),
-        defaultValue: "user"
+			role: {
+				allowNull: false,
+				type: Sequelize.ENUM("user", "franchise", "admin"),
+				defaultValue: "user",
 			},
 			createdAt: {
 				allowNull: false,
@@ -31,6 +31,10 @@ module.exports = {
 			},
 			updatedAt: {
 				allowNull: false,
+				type: Sequelize.DATE,
+			},
+			deletedAt: {
+				allowNull: true,
 				type: Sequelize.DATE,
 			},
 		});
