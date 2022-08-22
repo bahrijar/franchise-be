@@ -1,4 +1,5 @@
 "use strict";
+const bcrypt = require('bcrypt');
 const { Model } = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
 	class User extends Model {
@@ -9,8 +10,8 @@ module.exports = (sequelize, DataTypes) => {
 		 */
 		static associate(models) {
 			// define association here
-			User.hasMany(models.Item)
-			User.belongsToMany(models.Item, {through: models.Order})
+			User.hasMany(models.Item);
+			User.belongsToMany(models.Item, { through: models.Order });
 		}
 	}
 	User.init(
@@ -31,10 +32,16 @@ module.exports = (sequelize, DataTypes) => {
 					if (_res !== null) {
 						throw new Error("User already exist");
 					}
+					const salt = await bcrypt.genSalt(10); //whatever number you want
+					user.password = await bcrypt.hash(user.password, salt);
 				},
 			},
 		}
 	);
+
+	User.prototype.validPassword = async (password, hash) => {
+		return await bcrypt.compare(password, hash);
+	};
 
 	return User;
 };

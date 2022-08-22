@@ -20,8 +20,8 @@ module.exports = {
 				allowNull: false,
 				type: Sequelize.TEXT,
 			},
-			image: {
-				type: Sequelize.STRING,
+			imageId: {
+				type: Sequelize.INTEGER,
 			},
 			UserId: {
 				allowNull: false,

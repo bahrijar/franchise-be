@@ -24,8 +24,8 @@ module.exports = {
 				allowNull: false,
 				type: Sequelize.STRING,
 			},
-			image: {
-				type: Sequelize.STRING,
+			imageId: {
+				type: Sequelize.INTEGER,
 			},
 			createdAt: {
 				allowNull: false,

@@ -11,6 +11,7 @@ module.exports = (sequelize, DataTypes) => {
 			// define association here
 			Item.belongsTo(models.User);
 			Item.belongsTo(models.Brand);
+			Item.belongsTo(models.Upload, { foreignKey: "imageId" });
 			Item.belongsToMany(models.User, { through: models.Order });
 		}
 	}
@@ -26,7 +27,7 @@ module.exports = (sequelize, DataTypes) => {
 		{
 			sequelize,
 			modelName: "Item",
-			paranoid: true
+			paranoid: true,
 		}
 	);
 	return Item;

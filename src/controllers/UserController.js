@@ -10,16 +10,14 @@ class UserController {
 			const _res = await User.findOne({
 				where: {
 					email,
-					password,
 				},
 				transaction: t,
 			});
+
 			if (!_res) {
-				res.status(404).json({
-					message: "User not found",
-					data: null,
-				});
-				t.rollback();
+				throw new Error("Invalid email or password");
+			} else if (await _res.validPassword(password, _res.password) === false) {
+				throw new Error("Invalid email or password");
 			} else {
 				t.commit();
 				res.status(200).json({ message: "OK", data: _res });

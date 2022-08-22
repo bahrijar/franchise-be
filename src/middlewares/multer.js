@@ -1,18 +1,30 @@
 const multer = require("multer");
 
-const storageAvatar = multer.diskStorage({
+const fileStorage = multer.diskStorage({
 	destination: (req, file, cb) => {
-		cb(null, "./xuploads/");
+		cb(null, "uploads");
+	},
+	filename: (req, file, cb) => {
+		console.log(file);
+		cb(null, new Date().getTime() + "-" + file.originalname);
 	},
 });
 
-const storageItem = multer.diskStorage({
-	destination: (req, file, cb) => {
-		cb(null, "./yuploads/");
-	},
-});
+const fileFilter = (req, file, cb) => {
+	if (
+		file.mimetype === "image/png" ||
+		file.mimetype === "image/jpg" ||
+		file.mimetype === "image/jpeg"
+	) {
+		cb(null, true);
+	} else {
+		cb(null, false);
+	}
+};
 
-const destAvatar = multer({ storage: storageAvatar });
-const destStorageItem = multer({ storage: storageItem });
+const multerMiddleware = multer({
+	storage: fileStorage,
+	fileFilter: fileFilter,
+}).single("image");
 
-module.exports = { destAvatar, destStorageItem };
+module.exports = multerMiddleware;
