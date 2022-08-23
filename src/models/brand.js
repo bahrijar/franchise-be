@@ -10,6 +10,7 @@ module.exports = (sequelize, DataTypes) => {
 		static associate(models) {
 			// define association here
 			Brand.hasMany(models.Item);
+			Brand.belongsTo(models.User);
 			Brand.belongsTo(models.Upload, { foreignKey: "imageId" });
 		}
 	}
@@ -18,6 +19,8 @@ module.exports = (sequelize, DataTypes) => {
 			name: DataTypes.STRING,
 			totalEmployees: DataTypes.INTEGER,
 			startOperation: DataTypes.DATE,
+			imageId: DataTypes.INTEGER,
+			UserId: DataTypes.INTEGER,
 			category: DataTypes.STRING,
 		},
 		{

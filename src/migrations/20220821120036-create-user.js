@@ -22,8 +22,8 @@ module.exports = {
 			},
 			role: {
 				allowNull: false,
-				type: Sequelize.ENUM("user", "franchise", "admin"),
-				defaultValue: "user",
+				type: Sequelize.ENUM("buyer", "seller", "admin"),
+				defaultValue: "buyer",
 			},
 			createdAt: {
 				allowNull: false,
