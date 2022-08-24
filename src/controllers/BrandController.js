@@ -106,19 +106,35 @@ class BrandController {
 
 			data = JSON.parse(data);
 
+			const brand = await Brand.findOne({ where: id });
+
 			if (req.file) {
-				await Upload.update(
-					{
-						path: req.file.path.replace(/\\/g, "/"),
-						filename: req.file.filename,
-					},
-					{
-						where: {
-							id: data.imageId,
+				if (brand.imageId !== null) {
+					await Upload.update(
+						{
+							path: req.file.path.replace(/\\/g, "/"),
+							filename: req.file.filename,
 						},
-						transaction: t,
+						{
+							where: {
+								id: brand.imageId,
+							},
+							transaction: t,
+						}
+					);
+				} else {
+					const _resUpload = await Upload.create(
+						{
+							path: req.file.path.replace(/\\/g, "/"),
+							filename: req.file.filename,
+						},
+						{ transaction: t }
+					);
+					data = {
+						...data,
+						imageId: _resUpload.id
 					}
-				);
+				}
 			}
 
 			const _res = await Brand.update(data, {
