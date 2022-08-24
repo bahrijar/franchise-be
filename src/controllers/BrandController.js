@@ -53,7 +53,7 @@ class BrandController {
 			const _res = await Brand.findOne({
 				include:
 					populate && populate.split(",").map((x) => sequelize.models[x]),
-				where: { id },
+				where: { UserId: id },
 			});
 
 			if (_res !== null) {
