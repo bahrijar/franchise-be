@@ -49,7 +49,7 @@ class BrandController {
 		try {
 			const { id } = req.params;
 			const { populate } = req.query;
-			
+
 			const _res = await Brand.findOne({
 				include:
 					populate && populate.split(",").map((x) => sequelize.models[x]),
@@ -106,7 +106,7 @@ class BrandController {
 
 			data = JSON.parse(data);
 
-			const brand = await Brand.findOne({ where: id });
+			const brand = await Brand.findOne({ where: { id } });
 
 			if (req.file) {
 				if (brand.imageId !== null) {
@@ -132,8 +132,8 @@ class BrandController {
 					);
 					data = {
 						...data,
-						imageId: _resUpload.id
-					}
+						imageId: _resUpload.id,
+					};
 				}
 			}
 
