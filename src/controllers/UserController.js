@@ -28,9 +28,10 @@ class UserController {
 						transaction: t,
 					});
 					t.commit();
-					res
-						.status(200)
-						.json({ message: "OK", data: { ..._res.dataValues, Brand: _resBrand } });
+					res.status(200).json({
+						message: "OK",
+						data: { ..._res.dataValues, Brand: _resBrand },
+					});
 				} else {
 					t.commit();
 					res.status(200).json({ message: "OK", data: _res });
@@ -53,16 +54,98 @@ class UserController {
 			);
 
 			if (role === "seller") {
-				await Brand.create(
-					{ ...brand, UserId: _res.id },
-					{ transaction: t }
-				);
+				await Brand.create({ ...brand, UserId: _res.id }, { transaction: t });
 			}
 
 			await t.commit();
 			res.status(200).json({
 				message: "OK",
 				data: role === "seller" ? { ..._res.dataValues, brand } : _res,
+			});
+		} catch (error) {
+			await t.rollback();
+			res.status(500).json({ message: error.message, data: null });
+		}
+	}
+
+	static async findAll(req, res) {
+		try {
+			const { page, pageSize, q, sort, direction, populate } = req.query;
+			const { limit, offset } = getPagination(page, pageSize);
+
+			let where = {};
+			let order = [];
+
+			if (q) {
+				where = {
+					...where,
+					[Op.and]: [
+						{
+							[Op.or]: {
+								name: { [Op.iLike]: `%${search}%` },
+							},
+						},
+					],
+				};
+			}
+
+			if (sort && direction) {
+				order = [...order, [sort, direction]];
+			}
+
+			const users = await User.findAndCountAll({
+				include:
+					populate && populate.split(",").map((x) => sequelize.models[x]),
+				where,
+				limit,
+				offset,
+				order,
+			});
+
+			const _res = getPagingData(users, page, limit);
+
+			res.status(200).json(_res);
+		} catch (error) {
+			res.status(500).json({ message: error.message, data: null });
+		}
+	}
+
+	static async findOne(req, res) {
+		try {
+			const { id } = req.params;
+			const { populate } = req.query;
+
+			const _res = await User.findOne({
+				include:
+					populate && populate.split(",").map((x) => sequelize.models[x]),
+				where: { id },
+			});
+
+			if (_res !== null) {
+				res.status(200).json({ message: "OK", data: _res });
+			} else {
+				throw new Error("User not found");
+			}
+		} catch (error) {
+			res.status(500).json({ message: error.message, data: null });
+		}
+	}
+
+	static async update(req, res) {
+		const t = await sequelize.transaction();
+		try {
+			const { id } = req.params;
+			const { email, name } = req.body;
+
+			const _res = await User.update(
+				{ email, name },
+				{ where: { id }, transaction: t }
+			);
+
+			await t.commit();
+			res.status(200).json({
+				message: "OK",
+				data: _res,
 			});
 		} catch (error) {
 			await t.rollback();
