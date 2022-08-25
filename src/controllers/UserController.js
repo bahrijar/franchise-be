@@ -1,5 +1,6 @@
 const { Op } = require("sequelize");
 const { User, Brand, Upload, sequelize } = require("../models");
+const { getPagination, getPagingData } = require("../utils");
 
 class UserController {
 	static async login(req, res) {
