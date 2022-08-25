@@ -5,7 +5,7 @@ const { getPagination, getPagingData } = require("../utils");
 class BrandController {
 	static async findAll(req, res) {
 		try {
-			const { page, pageSize, q, sort, direction, populate } = req.query;
+			const { page, pageSize, q, sort, direction, populate, userId } = req.query;
 			const { limit, offset } = getPagination(page, pageSize);
 
 			let where = {};
@@ -22,6 +22,13 @@ class BrandController {
 						},
 					],
 				};
+			}
+
+			if (userId) {
+				where = {
+					...where,
+					UserId: userId
+				}
 			}
 
 			if (sort && direction) {
@@ -48,7 +55,7 @@ class BrandController {
 	static async findOne(req, res) {
 		try {
 			const { id } = req.params;
-			const { populate } = req.query;
+			const { populate, userId } = req.query;
 
 			let where = {}
 
