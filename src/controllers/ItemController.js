@@ -1,6 +1,6 @@
 const { Op } = require("sequelize");
 const { Item, Upload, sequelize } = require("../models");
-const { getPagination, getPagingData } = require("../utils");
+const { getPagination, getPagingData, modelIncludes } = require("../utils");
 
 class ItemController {
 	static async findAll(req, res) {
@@ -33,9 +33,10 @@ class ItemController {
 				order = [...order, [sort, direction]];
 			}
 
+			const include = modelIncludes(populate, sequelize);
+
 			const items = await Item.findAndCountAll({
-				include:
-					populate && populate.split(",").map((x) => sequelize.models[x]),
+				include: include,
 				where,
 				limit,
 				offset,
@@ -55,10 +56,11 @@ class ItemController {
 			const { populate } = req.query;
 			const { id } = req.params;
 
+			const include = modelIncludes(populate, sequelize);
+
 			const _res = await Item.findOne({
 				where: { id },
-				include:
-					populate && populate.split(",").map((x) => sequelize.models[x]),
+				include: include,
 			});
 			if (_res !== null) {
 				res.status(200).json({ message: "OK", data: _res });

@@ -25,4 +25,45 @@ const getPagingData = (data, page, pageSize) => {
 	};
 };
 
-module.exports = {getPagination, getPagingData}
+const modelIncludes = (populate, sequelize) => {
+	if (populate) {
+		const include = populate.split(",").map((x) => {
+			let includes = [];
+			let model = x;
+
+			if (model.includes(".")) {
+				model.split(".").forEach((y, idx) => {
+					if (idx === 0) {
+						model = y;
+					} else {
+						includes.push(sequelize.models[y]);
+					}
+				});
+			}
+
+			return {
+				model: sequelize.models[model],
+				include: includes,
+			};
+		});
+		return include
+	} else {
+		return []
+	}
+}
+
+const generateUID = () => {
+	var firstPart = (Math.random() * 46656) | 0;
+	var secondPart = (Math.random() * 46656) | 0;
+	firstPart = ("000" + firstPart.toString(36)).slice(-3);
+	secondPart = ("000" + secondPart.toString(36)).slice(-3);
+	return firstPart + secondPart;
+}
+
+const convertToSlug = (text) => {
+	return text.toLowerCase()
+		.replace(/ /g, "-")
+		.replace(/[^\w-]+/g, "") + '-' + new Date().getTime();
+}
+
+module.exports = { getPagination, getPagingData, modelIncludes, convertToSlug };

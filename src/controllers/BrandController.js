@@ -1,11 +1,12 @@
 const { Op } = require("sequelize");
 const { Brand, Upload, sequelize } = require("../models");
-const { getPagination, getPagingData } = require("../utils");
+const { getPagination, getPagingData, modelIncludes } = require("../utils");
 
 class BrandController {
 	static async findAll(req, res) {
 		try {
-			const { page, pageSize, q, sort, direction, populate, userId } = req.query;
+			const { page, pageSize, q, sort, direction, populate, userId } =
+				req.query;
 			const { limit, offset } = getPagination(page, pageSize);
 
 			let where = {};
@@ -27,17 +28,18 @@ class BrandController {
 			if (userId) {
 				where = {
 					...where,
-					UserId: userId
-				}
+					UserId: userId,
+				};
 			}
 
 			if (sort && direction) {
 				order = [...order, [sort, direction]];
 			}
 
+			const include = modelIncludes(populate, sequelize);
+
 			const brands = await Brand.findAndCountAll({
-				include:
-					populate && populate.split(",").map((x) => sequelize.models[x]),
+				include: include,
 				where,
 				limit,
 				offset,
@@ -57,22 +59,45 @@ class BrandController {
 			const { id } = req.params;
 			const { populate, userId } = req.query;
 
-			let where = {}
+			let where = {};
 
 			if (userId) {
 				where = {
-					UserId: userId
-				}
+					UserId: userId,
+				};
 			} else {
 				where = {
-					id
-				}
+					id,
+				};
 			}
 
 			const _res = await Brand.findOne({
 				include:
 					populate && populate.split(",").map((x) => sequelize.models[x]),
 				where: where,
+			});
+
+			if (_res !== null) {
+				res.status(200).json({ message: "OK", data: _res });
+			} else {
+				throw new Error("Brand not found");
+			}
+		} catch (error) {
+			res.status(500).json({ message: error.message, data: null });
+		}
+	}
+
+	static async findOneWithSlug(req, res) {
+		try {
+			const { slug } = req.params;
+			const { populate } = req.query;
+
+			let where = {};
+
+			const _res = await Brand.findOne({
+				include:
+					populate && populate.split(",").map((x) => sequelize.models[x]),
+				where: { slug },
 			});
 
 			if (_res !== null) {

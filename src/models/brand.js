@@ -17,6 +17,7 @@ module.exports = (sequelize, DataTypes) => {
 	Brand.init(
 		{
 			name: DataTypes.STRING,
+			slug: DataTypes.STRING,
 			totalEmployees: DataTypes.INTEGER,
 			startOperation: DataTypes.DATE,
 			imageId: DataTypes.INTEGER,

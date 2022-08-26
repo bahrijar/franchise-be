@@ -1,6 +1,6 @@
 const { Op } = require("sequelize");
-const { User, Brand, Upload, sequelize } = require("../models");
-const { getPagination, getPagingData } = require("../utils");
+const { User, Brand, Upload, Item, sequelize } = require("../models");
+const { getPagination, getPagingData, modelIncludes, convertToSlug } = require("../utils");
 
 class UserController {
 	static async login(req, res) {
@@ -55,7 +55,7 @@ class UserController {
 			);
 
 			if (role === "seller") {
-				await Brand.create({ ...brand, UserId: _res.id }, { transaction: t });
+				await Brand.create({ ...brand, UserId: _res.id, slug: convertToSlug(brand.name)}, { transaction: t });
 			}
 
 			await t.commit();
@@ -94,9 +94,10 @@ class UserController {
 				order = [...order, [sort, direction]];
 			}
 
+			const include = modelIncludes(populate, sequelize);
+
 			const users = await User.findAndCountAll({
-				include:
-					populate && populate.split(",").map((x) => sequelize.models[x]),
+				include: include,
 				where,
 				limit,
 				offset,
@@ -116,9 +117,10 @@ class UserController {
 			const { id } = req.params;
 			const { populate } = req.query;
 
+			const include = modelIncludes(populate, sequelize);
+
 			const _res = await User.findOne({
-				include:
-					populate && populate.split(",").map((x) => sequelize.models[x]),
+				include: include,
 				where: { id },
 			});
 

@@ -12,6 +12,10 @@ module.exports = {
 				allowNull: false,
 				type: Sequelize.STRING,
 			},
+			slug: {
+				allowNull: false,
+				type: Sequelize.STRING,
+			},
 			totalEmployees: {
 				allowNull: false,
 				type: Sequelize.INTEGER,
