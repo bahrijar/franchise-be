@@ -130,7 +130,11 @@ class BrandController {
 			);
 
 			const _res = await Brand.create(
-				{ ...data, imageId: _resUpload.id },
+				{
+					...data,
+					imageId: _resUpload.id,
+					slug: convertToSlug(brand.name),
+				},
 				{ transaction: t }
 			);
 
