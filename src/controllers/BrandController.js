@@ -1,6 +1,11 @@
 const { Op } = require("sequelize");
 const { Brand, Upload, sequelize } = require("../models");
-const { getPagination, getPagingData, modelIncludes, convertToSlug } = require("../utils");
+const {
+	getPagination,
+	getPagingData,
+	modelIncludes,
+	convertToSlug,
+} = require("../utils");
 
 class BrandController {
 	static async findAll(req, res) {
@@ -71,9 +76,10 @@ class BrandController {
 				};
 			}
 
+			const include = modelIncludes(populate, sequelize);
+
 			const _res = await Brand.findOne({
-				include:
-					populate && populate.split(",").map((x) => sequelize.models[x]),
+				include: include,
 				where: where,
 			});
 
@@ -94,9 +100,10 @@ class BrandController {
 
 			let where = {};
 
+			const include = modelIncludes(populate, sequelize);
+
 			const _res = await Brand.findOne({
-				include:
-					populate && populate.split(",").map((x) => sequelize.models[x]),
+				include: include,
 				where: { slug },
 			});
 
@@ -194,10 +201,13 @@ class BrandController {
 				}
 			}
 
-			const _res = await Brand.update({...data}, {
-				where: { id },
-				transaction: t,
-			});
+			const _res = await Brand.update(
+				{ ...data },
+				{
+					where: { id },
+					transaction: t,
+				}
+			);
 			await t.commit();
 			res.status(200).json({ message: "OK", data: _res });
 		} catch (error) {
