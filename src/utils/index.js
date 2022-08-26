@@ -42,7 +42,7 @@ const modelIncludes = (populate, sequelize, filters) => {
 				});
 			}
 
-			if (filters[model] !== undefined) {
+			if (filters !== undefined && filters[model] !== undefined) {
 				where = filters[model];
 			}
 
