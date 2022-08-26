@@ -5,7 +5,7 @@ const { getPagination, getPagingData, modelIncludes } = require("../utils");
 class OrderController {
 	static async findAll(req, res) {
 		try {
-			const { page, pageSize, sort, direction, populate } = req.query;
+			const { page, pageSize, sort, direction, populate, filters, buyerId} = req.query;
 			const { limit, offset } = getPagination(page, pageSize);
 
 			let where = {};
@@ -15,7 +15,14 @@ class OrderController {
 				order = [...order, [sort, direction]];
 			}
 
-			const include = modelIncludes(populate, sequelize);
+			const include = modelIncludes(populate, sequelize, filters);
+
+			if (buyerId) {
+				where = {
+					...where,
+					UserId: buyerId
+				}
+			}
 
 			const users = await Order.findAndCountAll({
 				include: include,

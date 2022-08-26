@@ -25,11 +25,12 @@ const getPagingData = (data, page, pageSize) => {
 	};
 };
 
-const modelIncludes = (populate, sequelize) => {
+const modelIncludes = (populate, sequelize, filters) => {
 	if (populate) {
 		const include = populate.split(",").map((x) => {
 			let includes = [];
 			let model = x;
+			let where = {};
 
 			if (model.includes(".")) {
 				model.split(".").forEach((y, idx) => {
@@ -41,16 +42,21 @@ const modelIncludes = (populate, sequelize) => {
 				});
 			}
 
+			if (filters[model] !== undefined) {
+				where = filters[model];
+			}
+
 			return {
 				model: sequelize.models[model],
 				include: includes,
+				where,
 			};
 		});
-		return include
+		return include;
 	} else {
-		return []
+		return [];
 	}
-}
+};
 
 const generateUID = () => {
 	var firstPart = (Math.random() * 46656) | 0;
@@ -58,12 +64,17 @@ const generateUID = () => {
 	firstPart = ("000" + firstPart.toString(36)).slice(-3);
 	secondPart = ("000" + secondPart.toString(36)).slice(-3);
 	return firstPart + secondPart;
-}
+};
 
 const convertToSlug = (text) => {
-	return text.toLowerCase()
-		.replace(/ /g, "-")
-		.replace(/[^\w-]+/g, "") + '-' + new Date().getTime();
-}
+	return (
+		text
+			.toLowerCase()
+			.replace(/ /g, "-")
+			.replace(/[^\w-]+/g, "") +
+		"-" +
+		new Date().getTime()
+	);
+};
 
 module.exports = { getPagination, getPagingData, modelIncludes, convertToSlug };
