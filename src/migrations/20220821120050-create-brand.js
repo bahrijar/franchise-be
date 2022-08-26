@@ -12,6 +12,10 @@ module.exports = {
 				allowNull: false,
 				type: Sequelize.STRING,
 			},
+			description: {
+				allowNull: true,
+				type: Sequelize.TEXT,
+			},
 			slug: {
 				allowNull: false,
 				type: Sequelize.STRING,

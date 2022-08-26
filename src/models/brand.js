@@ -18,6 +18,7 @@ module.exports = (sequelize, DataTypes) => {
 		{
 			name: DataTypes.STRING,
 			slug: DataTypes.STRING,
+			description: DataTypes.TEXT,
 			totalEmployees: DataTypes.INTEGER,
 			startOperation: DataTypes.DATE,
 			imageId: DataTypes.INTEGER,
