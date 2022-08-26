@@ -114,19 +114,56 @@ class ItemController {
 
 			data = JSON.parse(data);
 
+			const item = await Item.findOne({ where: { id }, transaction: t });
+
 			if (req.file) {
-				await Upload.update(
-					{
-						path: req.file.path.replace(/\\/g, "/"),
-						filename: req.file.filename,
-					},
-					{
-						where: {
-							id: data.imageId,
-						},
-						transaction: t,
+				const checkFileExist = await Upload.findOne({
+					where: { id: item.imageId },
+					transaction: t,
+				});
+
+				if (item.imageId !== null) {
+					if (checkFileExist) {
+						await Upload.update(
+							{
+								path: req.file.path.replace(/\\/g, "/"),
+								filename: req.file.filename,
+							},
+							{
+								where: {
+									id: item.imageId,
+								},
+								transaction: t,
+							}
+						);
+					} else {
+						const _resUpload = await Upload.create(
+							{
+								path: req.file.path.replace(/\\/g, "/"),
+								filename: req.file.filename,
+							},
+							{ transaction: t }
+						);
+
+						data = {
+							...data,
+							imageId: _resUpload.id
+						}
 					}
-				);
+				} else {
+					const _resUpload = await Upload.create(
+						{
+							path: req.file.path.replace(/\\/g, "/"),
+							filename: req.file.filename,
+						},
+						{ transaction: t }
+					);
+
+					data = {
+						...data,
+						imageId: _resUpload.id,
+					};
+				}
 			}
 
 			const _res = await Item.update(data, {
