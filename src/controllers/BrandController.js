@@ -133,7 +133,7 @@ class BrandController {
 				{
 					...data,
 					imageId: _resUpload.id,
-					slug: convertToSlug(brand.name),
+					slug: convertToSlug(data.name),
 				},
 				{ transaction: t }
 			);
