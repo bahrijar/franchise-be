@@ -1,6 +1,6 @@
 const { Op } = require("sequelize");
 const { Brand, Upload, sequelize } = require("../models");
-const { getPagination, getPagingData, modelIncludes } = require("../utils");
+const { getPagination, getPagingData, modelIncludes, convertToSlug } = require("../utils");
 
 class BrandController {
 	static async findAll(req, res) {
@@ -152,6 +152,15 @@ class BrandController {
 
 			const brand = await Brand.findOne({ where: { id } });
 
+			if (data.hasOwnProperty("name")) {
+				if (data.name !== brand.name) {
+					data = {
+						...data,
+						slug: convertToSlug(data.name),
+					};
+				}
+			}
+
 			if (req.file) {
 				if (brand.imageId !== null) {
 					await Upload.update(
@@ -181,7 +190,7 @@ class BrandController {
 				}
 			}
 
-			const _res = await Brand.update(data, {
+			const _res = await Brand.update({...data}, {
 				where: { id },
 				transaction: t,
 			});
