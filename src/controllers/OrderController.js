@@ -1,5 +1,5 @@
 const { Op } = require("sequelize");
-const { Item, Upload, Order, sequelize } = require("../models");
+const { Item, Upload, Order, Brand, User, sequelize } = require("../models");
 const { getPagination, getPagingData, modelIncludes } = require("../utils");
 
 class OrderController {
@@ -16,7 +16,32 @@ class OrderController {
 				order = [...order, [sort, direction]];
 			}
 
-			const include = modelIncludes(populate, sequelize, filters);
+			let includes = [];
+
+			if (populate === "*") {
+				includes = [
+					{
+						model: Item,
+						where:
+							filters && filters.hasOwnProperty("Item") ? filters["Item"] : {},
+						include: [
+							{
+								model: Brand,
+								include: [Upload],
+							},
+							User,
+							Upload,
+						],
+					},
+					{
+						model: User,
+						where:
+							filters && filters.hasOwnProperty("User") ? filters["User"] : {},
+					},
+				];
+			} else {
+				includes = modelIncludes(populate, sequelize, filters);
+			}
 
 			if (buyerId) {
 				where = {
@@ -26,7 +51,7 @@ class OrderController {
 			}
 
 			const orders = await Order.findAndCountAll({
-				include: include,
+				include: includes,
 				attributes: [
 					"id",
 					"UserId",
@@ -35,11 +60,13 @@ class OrderController {
 					"statusPayment",
 					"createdAt",
 					"updatedAt",
+					"deletedAt"
 				],
 				where,
 				limit,
 				offset,
 				order,
+				paranoid: false,
 			});
 
 			const _res = getPagingData(orders, page, limit);
