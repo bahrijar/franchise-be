@@ -121,6 +121,22 @@ class OrderController {
 			res.status(500).json({ message: error.message, data: null });
 		}
 	}
+
+	static async deleteOrder(req, res) {
+		const t = await sequelize.transaction();
+		try {
+			const { id } = req.params;
+			const _res = await Order.destroy({
+				where: { id },
+				transaction: t,
+			});
+			await t.commit();
+			res.status(200).json({ message: "OK", data: _res });
+		} catch (error) {
+			await t.rollback();
+			res.status(500).json({ message: error.message, data: null });
+		}
+	}
 }
 
 module.exports = OrderController;
