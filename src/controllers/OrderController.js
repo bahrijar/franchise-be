@@ -5,8 +5,16 @@ const { getPagination, getPagingData, modelIncludes } = require("../utils");
 class OrderController {
 	static async findAll(req, res) {
 		try {
-			const { page, pageSize, sort, direction, populate, filters, buyerId } =
-				req.query;
+			const {
+				page,
+				pageSize,
+				sort,
+				direction,
+				populate,
+				filters,
+				buyerId,
+				paranoid,
+			} = req.query;
 			const { limit, offset } = getPagination(page, pageSize);
 
 			let where = {};
@@ -50,6 +58,14 @@ class OrderController {
 				};
 			}
 
+			let isParanoid = true;
+
+			if (paranoid && paranoid === "true") {
+				isParanoid = true;
+			} else if (paranoid && paranoid === "false") {
+				isParanoid = false;
+			}
+
 			const orders = await Order.findAndCountAll({
 				include: includes,
 				attributes: [
@@ -60,13 +76,13 @@ class OrderController {
 					"statusPayment",
 					"createdAt",
 					"updatedAt",
-					"deletedAt"
+					"deletedAt",
 				],
 				where,
 				limit,
 				offset,
 				order,
-				paranoid: false,
+				paranoid: isParanoid,
 			});
 
 			const _res = getPagingData(orders, page, limit);

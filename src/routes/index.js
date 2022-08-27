@@ -15,4 +15,10 @@ route.use("/users", routesUsers);
 route.use("/brands", routesBrands);
 route.use("/orders", routesOrders);
 
+// Report routes
+const ReportController = require("../controllers/ReportController");
+ReportController
+route.get("/report/:userId", ReportController.dashboardSeller);
+route.get("/report", ReportController.dashboardAdmin);
+
 module.exports = route;
