@@ -47,7 +47,9 @@ class UserController {
 	static async register(req, res) {
 		const t = await sequelize.transaction();
 		try {
-			const { email, password, name, role, brand } = req.body;
+			const { email, password, name, role } = req.body;
+
+			let { brand } = req.body;
 
 			const _res = await User.create(
 				{ email, password, name, role },
@@ -55,13 +57,17 @@ class UserController {
 			);
 
 			if (role === "seller") {
-				await Brand.create({ ...brand, UserId: _res.id, slug: convertToSlug(brand.name)}, { transaction: t });
+				const _resBrand = await Brand.create({ ...brand, UserId: _res.id, slug: convertToSlug(brand.name) }, { transaction: t });
+				brand = {
+					...brand,
+					..._resBrand.dataValues
+				}
 			}
 
 			await t.commit();
 			res.status(200).json({
 				message: "OK",
-				data: role === "seller" ? { ..._res.dataValues, brand } : _res,
+				data: role === "seller" ? { ..._res.dataValues, Brand: brand } : _res,
 			});
 		} catch (error) {
 			await t.rollback();

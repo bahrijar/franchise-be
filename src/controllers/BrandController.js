@@ -62,25 +62,15 @@ class BrandController {
 	static async findOne(req, res) {
 		try {
 			const { id } = req.params;
-			const { populate, userId } = req.query;
-
-			let where = {};
-
-			if (userId) {
-				where = {
-					UserId: userId,
-				};
-			} else {
-				where = {
-					id,
-				};
-			}
+			const { populate } = req.query;
 
 			const include = modelIncludes(populate, sequelize);
 
 			const _res = await Brand.findOne({
 				include: include,
-				where: where,
+				where: {
+					id,
+				},
 			});
 
 			if (_res !== null) {

@@ -25,7 +25,7 @@ const getPagingData = (data, page, pageSize) => {
 	};
 };
 
-const modelIncludes = (populate, sequelize, filters) => {
+const modelIncludes = (populate, sequelize, filters = null) => {
 	if (populate) {
 		const include = populate.split(",").map((x) => {
 			let includes = [];
@@ -42,15 +42,19 @@ const modelIncludes = (populate, sequelize, filters) => {
 				});
 			}
 
-			if (filters !== undefined && filters[model] !== undefined) {
-				where = filters[model];
+			let resObj = {
+				model: sequelize.models[model],
+				include: includes
+			};
+
+			if (filters && filters[model] !== undefined) {
+				resObj = {
+					...resObj,
+					where: filters[model]
+				}
 			}
 
-			return {
-				model: sequelize.models[model],
-				include: includes,
-				where,
-			};
+			return resObj
 		});
 		return include;
 	} else {
