@@ -18,7 +18,7 @@ route.use("/orders", routesOrders);
 // Report routes
 const ReportController = require("../controllers/ReportController");
 ReportController
-route.get("/report/:userId", ReportController.dashboardSeller);
-route.get("/report", ReportController.dashboardAdmin);
+route.get("/summary/:userId", ReportController.dashboardSeller);
+route.get("/summary", ReportController.dashboardAdmin);
 
 module.exports = route;
