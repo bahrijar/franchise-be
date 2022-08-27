@@ -5,7 +5,8 @@ const { getPagination, getPagingData, modelIncludes } = require("../utils");
 class OrderController {
 	static async findAll(req, res) {
 		try {
-			const { page, pageSize, sort, direction, populate, filters, buyerId} = req.query;
+			const { page, pageSize, sort, direction, populate, filters, buyerId } =
+				req.query;
 			const { limit, offset } = getPagination(page, pageSize);
 
 			let where = {};
@@ -20,21 +21,60 @@ class OrderController {
 			if (buyerId) {
 				where = {
 					...where,
-					UserId: buyerId
-				}
+					UserId: buyerId,
+				};
 			}
 
-			const users = await Order.findAndCountAll({
+			const orders = await Order.findAndCountAll({
 				include: include,
+				attributes: [
+					"id",
+					"UserId",
+					"ItemId",
+					"price",
+					"statusPayment",
+					"createdAt",
+					"updatedAt",
+				],
 				where,
 				limit,
 				offset,
 				order,
 			});
 
-			const _res = getPagingData(users, page, limit);
+			const _res = getPagingData(orders, page, limit);
 
 			res.status(200).json(_res);
+		} catch (error) {
+			res.status(500).json({ message: error.message, data: null });
+		}
+	}
+
+	static async findOne(req, res) {
+		try {
+			const { populate } = req.query;
+			const { id } = req.params;
+
+			const include = modelIncludes(populate, sequelize);
+
+			const _res = await Order.findOne({
+				where: { id },
+				attributes: [
+					"id",
+					"UserId",
+					"ItemId",
+					"price",
+					"statusPayment",
+					"createdAt",
+					"updatedAt",
+				],
+				include: include,
+			});
+			if (_res !== null) {
+				res.status(200).json({ message: "OK", data: _res });
+			} else {
+				throw new Error("Order not found");
+			}
 		} catch (error) {
 			res.status(500).json({ message: error.message, data: null });
 		}
@@ -61,6 +101,26 @@ class OrderController {
 			res.status(500).json({ message: error.message, data: null });
 		}
 	}
+
+	static async updateOrder(req, res) {
+		const t = await sequelize.transaction();
+
+		try {
+			const { id } = req.params;
+			const { statusPayment } = req.body;
+
+			const obj = {
+				statusPayment,
+			};
+
+			const _res = await Order.update(obj, { where: { id }, transaction: t });
+			await t.commit();
+			res.status(200).json({ message: "OK", data: _res });
+		} catch (error) {
+			await t.rollback();
+			res.status(500).json({ message: error.message, data: null });
+		}
+	}
 }
 
-module.exports = OrderController
+module.exports = OrderController;

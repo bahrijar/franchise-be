@@ -37,7 +37,10 @@ const modelIncludes = (populate, sequelize, filters = null) => {
 					if (idx === 0) {
 						model = y;
 					} else {
-						includes.push(sequelize.models[y]);
+						console.log(y, '@ysoa');
+						includes.push({
+							model: sequelize.models[y],
+						});
 					}
 				});
 			}
