@@ -1,0 +1,946 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "version": "1.0",
+    "title": "Franchise API",
+    "contact": {}
+  },
+  "host": "franchise-be.herokuapp.com",
+  "basePath": "/api",
+  "securityDefinitions": {},
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "summary": "Login",
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "Login",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/LoginRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "summary": "Register Buyer",
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "RegisterBuyer",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/RegisterBuyerRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/brands": {
+      "get": {
+        "summary": "List of Brands",
+        "tags": [
+          "Brands"
+        ],
+        "operationId": "ListofBrands",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "sort",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "target field sort"
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "asc | desc"
+          },
+          {
+            "name": "populate",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "show relation"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "format": "int32",
+            "description": "current page"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "format": "int32",
+            "description": "rows per page"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "search"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Brand",
+        "tags": [
+          "Brands"
+        ],
+        "operationId": "CreateBrand",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "consumes": [
+          "application/x-www-form-urlencoded"
+        ],
+        "parameters": [
+          {
+            "name": "image",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "description": ""
+          },
+          {
+            "name": "data",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/brands/1": {
+      "get": {
+        "summary": "Get Brand By Id",
+        "tags": [
+          "Brands"
+        ],
+        "operationId": "GetBrandById",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "populate",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      },
+      "put": {
+        "summary": "Update Brand",
+        "tags": [
+          "Brands"
+        ],
+        "operationId": "UpdateBrand",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "consumes": [
+          "application/x-www-form-urlencoded"
+        ],
+        "parameters": [
+          {
+            "name": "image",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "description": ""
+          },
+          {
+            "name": "data",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Brand",
+        "tags": [
+          "Brands"
+        ],
+        "operationId": "DeleteBrand",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "Get Brand By Slug",
+        "tags": [
+          "Brands"
+        ],
+        "operationId": "GetBrandBySlug",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "summary": "List of Users",
+        "tags": [
+          "Users"
+        ],
+        "operationId": "ListofUsers",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "sort",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "target field sort"
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "asc | desc"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "format": "int32",
+            "description": "current page"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "format": "int32",
+            "description": "rows per page"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/users/5": {
+      "get": {
+        "summary": "Get User By Id",
+        "tags": [
+          "Users"
+        ],
+        "operationId": "GetUserById",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/users/1": {
+      "put": {
+        "summary": "Update Brand",
+        "tags": [
+          "Users"
+        ],
+        "operationId": "PutUpdateBrand",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/UpdateBrandRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/items": {
+      "get": {
+        "summary": "List of Items",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "ListofItems",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "format": "int32",
+            "description": "current page"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "format": "int32",
+            "description": "rows per page"
+          },
+          {
+            "name": "populate",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "show relation"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Item",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "CreateItem",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "consumes": [
+          "application/x-www-form-urlencoded"
+        ],
+        "parameters": [
+          {
+            "name": "image",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "description": ""
+          },
+          {
+            "name": "data",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/items/1": {
+      "get": {
+        "summary": "Get Item By Id",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "GetItemById",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "populate",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Item",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "DeleteItem",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/items/2": {
+      "put": {
+        "summary": "Update Item",
+        "tags": [
+          "Items"
+        ],
+        "operationId": "UpdateItem",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "consumes": [
+          "application/x-www-form-urlencoded"
+        ],
+        "parameters": [
+          {
+            "name": "image",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "description": ""
+          },
+          {
+            "name": "data",
+            "in": "formData",
+            "required": true,
+            "type": "string",
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/orders": {
+      "get": {
+        "summary": "List of Orders All",
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "ListofOrdersAll",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "populate",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/orders/1": {
+      "put": {
+        "summary": "Update Order",
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "UpdateOrder",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/UpdateOrderRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Order",
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "DeleteOrder",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      },
+      "get": {
+        "summary": "Detail Order",
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "DetailOrder",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "populate",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/summary/1": {
+      "get": {
+        "summary": "Summary Seller",
+        "tags": [
+          "Summary"
+        ],
+        "operationId": "SummarySeller",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    },
+    "/summary": {
+      "get": {
+        "summary": "Summary Admin",
+        "tags": [
+          "Summary"
+        ],
+        "operationId": "SummaryAdmin",
+        "deprecated": false,
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "headers": {}
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "LoginRequest": {
+      "title": "LoginRequest",
+      "example": {
+        "email": "test@gmail.com",
+        "password": "test1234"
+      },
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "email",
+        "password"
+      ]
+    },
+    "RegisterBuyerRequest": {
+      "title": "RegisterBuyerRequest",
+      "example": {
+        "email": "test@gmail.com",
+        "password": "test1234",
+        "name": "Test",
+        "role": "buyer"
+      },
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "email",
+        "password",
+        "name",
+        "role"
+      ]
+    },
+    "RegisterSellerRequest": {
+      "title": "RegisterSellerRequest",
+      "example": {
+        "email": "seller2@gmail.com",
+        "password": "test1234",
+        "name": "Seller 2",
+        "role": "seller",
+        "brand": {
+          "name": "Kopi Kenangan",
+          "totalEmployees": 20,
+          "startOperation": "2019-08-13",
+          "category": "Industri Makanan & Minuman"
+        }
+      },
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "brand": {
+          "$ref": "#/definitions/Brand"
+        }
+      },
+      "required": [
+        "email",
+        "password",
+        "name",
+        "role",
+        "brand"
+      ]
+    },
+    "Brand": {
+      "title": "Brand",
+      "example": {
+        "name": "Kopi Kenangan",
+        "totalEmployees": 20,
+        "startOperation": "2019-08-13",
+        "category": "Industri Makanan & Minuman"
+      },
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "totalEmployees": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "startOperation": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "totalEmployees",
+        "startOperation",
+        "category"
+      ]
+    },
+    "data": {
+      "title": "data",
+      "example": {
+        "name": "Ini Kopi Ulo",
+        "totalEmployees": 20,
+        "startOperation": "2019-08-13",
+        "category": "Industri Makanan & Minuman"
+      },
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "totalEmployees": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "startOperation": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "totalEmployees",
+        "startOperation",
+        "category"
+      ]
+    },
+    "UpdateBrandRequest": {
+      "title": "UpdateBrandRequest",
+      "example": {
+        "name": "Udin",
+        "email": "bambang"
+      },
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "email"
+      ]
+    },
+    "data1": {
+      "title": "data1",
+      "example": {
+        "name": "Paket Normal",
+        "price": 65000000,
+        "description": "Mantap nih oke sadas",
+        "UserId": 1,
+        "BrandId": 1
+      },
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "price": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "description": {
+          "type": "string"
+        },
+        "UserId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "BrandId": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "required": [
+        "name",
+        "price",
+        "description",
+        "UserId",
+        "BrandId"
+      ]
+    },
+    "UpdateOrderRequest": {
+      "title": "UpdateOrderRequest",
+      "example": {
+        "statusPayment": "dp | cicilan | cash"
+      },
+      "type": "object",
+      "properties": {
+        "statusPayment": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "statusPayment"
+      ]
+    }
+  },
+  "tags": [
+    {
+      "name": "Authentication"
+    },
+    {
+      "name": "Brands"
+    },
+    {
+      "name": "Users"
+    },
+    {
+      "name": "Items"
+    },
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "Summary"
+    }
+  ]
+}

@@ -5,6 +5,9 @@ const bodyParser = require("body-parser");
 const app = express();
 const routes = require("./routes");
 
+const swaggerUi = require("swagger-ui-express");
+const swaggerDocument = require("./config/swagger.json");
+
 const { multerMiddleware } = require("./middlewares");
 
 const port = process.env.PORT || 3001;
@@ -24,6 +27,9 @@ app.use((req, res, next) => {
 
 	next();
 })
+
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 app.use("/api", routes);
 
