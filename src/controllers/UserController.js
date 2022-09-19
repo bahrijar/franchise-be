@@ -1,6 +1,13 @@
 const { Op } = require("sequelize");
 const { User, Brand, Upload, Item, sequelize } = require("../models");
-const { getPagination, getPagingData, modelIncludes, convertToSlug } = require("../utils");
+const {
+	getPagination,
+	getPagingData,
+	modelIncludes,
+	convertToSlug,
+} = require("../utils");
+
+const jwt = require("jsonwebtoken");
 
 class UserController {
 	static async login(req, res) {
@@ -9,6 +16,7 @@ class UserController {
 		try {
 			const { email, password } = req.body;
 			const _res = await User.findOne({
+				include: [Upload],
 				where: {
 					email,
 				},
@@ -22,21 +30,27 @@ class UserController {
 			) {
 				throw new Error("Invalid email or password");
 			} else {
-				if (_res.role === "seller") {
-					const _resBrand = await Brand.findOne({
-						include: [Upload],
-						where: { UserId: _res.id },
-						transaction: t,
-					});
-					t.commit();
-					res.status(200).json({
-						message: "OK",
-						data: { ..._res.dataValues, Brand: _resBrand },
-					});
-				} else {
-					t.commit();
-					res.status(200).json({ message: "OK", data: _res });
-				}
+				const accessToken = jwt.sign(
+					{
+						id: _res.id,
+						role: _res.role,
+					},
+					process.env.ACCESS_TOKEN_SECRET
+				);
+				t.commit();
+				res.status(200).json({
+					message: "OK",
+					jwt: accessToken,
+					data: {
+						id: _res.id,
+						name: _res.name,
+						email: _res.email,
+						phoneNumber: _res.phoneNumber,
+						role: _res.role,
+						createdAt: _res.createdAt,
+						updatedAt: _res.updatedAt,
+					},
+				});
 			}
 		} catch (error) {
 			await t.rollback();
@@ -57,11 +71,14 @@ class UserController {
 			);
 
 			if (role === "seller") {
-				const _resBrand = await Brand.create({ ...brand, UserId: _res.id, slug: convertToSlug(brand.name) }, { transaction: t });
+				const _resBrand = await Brand.create(
+					{ ...brand, UserId: _res.id, slug: convertToSlug(brand.name) },
+					{ transaction: t }
+				);
 				brand = {
 					...brand,
-					..._resBrand.dataValues
-				}
+					..._resBrand.dataValues,
+				};
 			}
 
 			await t.commit();
@@ -104,6 +121,7 @@ class UserController {
 
 			const users = await User.findAndCountAll({
 				include: include,
+				attributes: { exclude: ["password"] },
 				where,
 				limit,
 				offset,
@@ -127,6 +145,7 @@ class UserController {
 
 			const _res = await User.findOne({
 				include: include,
+				attributes: { exclude: ["password"] },
 				where: { id },
 			});
 
@@ -144,12 +163,47 @@ class UserController {
 		const t = await sequelize.transaction();
 		try {
 			const { id } = req.params;
-			const { email, name } = req.body;
+			let { data } = req.body;
 
-			const _res = await User.update(
-				{ email, name },
-				{ where: { id }, transaction: t }
-			);
+			data = JSON.parse(data);
+
+			const user = await User.findOne({
+				where: { id },
+			});
+
+			if (req.file) {
+				if (user.imageId !== null) {
+					await Upload.update(
+						{
+							path: req.file.path.replace(/\\/g, "/"),
+							filename: req.file.filename,
+						},
+						{
+							where: {
+								id: user.imageId,
+							},
+							transaction: t,
+						}
+					);
+				} else {
+					const _resUpload = await Upload.create(
+						{
+							path: req.file.path.replace(/\\/g, "/"),
+							filename: req.file.filename,
+						},
+						{ transaction: t }
+					);
+					data = {
+						...data,
+						imageId: _resUpload.id,
+					};
+				}
+			}
+
+			const _res = await User.update(data, {
+				where: { id },
+				transaction: t,
+			});
 
 			await t.commit();
 			res.status(200).json({

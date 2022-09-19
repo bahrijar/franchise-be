@@ -8,7 +8,7 @@ const routes = require("./routes");
 const swaggerUi = require("swagger-ui-express");
 const swaggerDocument = require("./config/swagger.json");
 
-const { multerMiddleware } = require("./middlewares");
+const { multerMiddleware, authenticatedAccessToken } = require("./middlewares");
 
 const port = process.env.PORT || 3001;
 
@@ -31,7 +31,7 @@ app.use((req, res, next) => {
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-app.use("/api", routes);
+app.use("/api", authenticatedAccessToken, routes);
 
 app.listen(port, () => {
 	console.log(`Your ${process.env.NODE_ENV} server listening on port ${port}`);

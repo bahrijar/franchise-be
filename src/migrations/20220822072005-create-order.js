@@ -8,6 +8,10 @@ module.exports = {
 				primaryKey: true,
 				type: Sequelize.INTEGER,
 			},
+			trxId: {
+				allowNull: false,
+				type: Sequelize.STRING,
+			},
 			UserId: {
 				allowNull: false,
 				type: Sequelize.INTEGER,
@@ -22,8 +26,12 @@ module.exports = {
 			},
 			statusPayment: {
 				allowNull: false,
-				type: Sequelize.STRING,
 				type: Sequelize.ENUM("cicilan", "dp", "cash"),
+			},
+			status: {
+				allowNull: false,
+				type: Sequelize.ENUM("Pengajuan Diproses", "Terdaftar", "Dibatalkan"),
+				defaultValue: "Pengajuan Diproses",
 			},
 			createdAt: {
 				allowNull: false,

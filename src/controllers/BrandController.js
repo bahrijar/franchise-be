@@ -1,5 +1,5 @@
 const { Op } = require("sequelize");
-const { Brand, Upload, sequelize } = require("../models");
+const { Brand, Upload, BrandWishlist, sequelize } = require("../models");
 const {
 	getPagination,
 	getPagingData,
@@ -60,6 +60,7 @@ class BrandController {
 	}
 
 	static async findOne(req, res) {
+		const t = await sequelize.transaction();
 		try {
 			const { id } = req.params;
 			const { populate } = req.query;
@@ -71,7 +72,20 @@ class BrandController {
 				where: {
 					id,
 				},
+				transaction: t
 			});
+
+			if (req.currentUser) {
+				const _resWishlist = await BrandWishlist.findOne({
+					where: {
+						BrandId: _res.id,
+						UserId: req.currentUser.id,
+					},
+					transaction: t,
+				});
+
+				_res.dataValues.currentUserLiked = _resWishlist?.isLiked || false;
+			}
 
 			if (_res !== null) {
 				res.status(200).json({ message: "OK", data: _res });

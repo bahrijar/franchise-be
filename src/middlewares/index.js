@@ -1,3 +1,5 @@
 const multerMiddleware = require("./multer");
+const authenticatedAccessToken = require("./AuthenticateToken");
 
-module.exports = { multerMiddleware };
+
+module.exports = { multerMiddleware, authenticatedAccessToken };

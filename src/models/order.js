@@ -17,10 +17,12 @@ module.exports = (sequelize, DataTypes) => {
   }
   Order.init(
 		{
+			trxId: DataTypes.STRING,
 			UserId: DataTypes.INTEGER,
 			ItemId: DataTypes.INTEGER,
 			price: DataTypes.INTEGER,
-			statusPayment: DataTypes.STRING,
+			statusPayment: DataTypes.ENUM("cicilan", "dp", "cash"),
+			status: DataTypes.ENUM("Pengajuan Diproses", "Terdaftar", "Dibatalkan"),
 		},
 		{
 			sequelize,

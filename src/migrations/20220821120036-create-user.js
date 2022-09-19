@@ -20,10 +20,18 @@ module.exports = {
 				type: Sequelize.STRING,
 				allowNull: false,
 			},
+			phoneNumber: {
+				type: Sequelize.STRING,
+				allowNull: true,
+			},
 			role: {
 				allowNull: false,
 				type: Sequelize.ENUM("buyer", "seller", "admin"),
 				defaultValue: "buyer",
+			},
+			imageId: {
+				type: Sequelize.INTEGER,
+				allowNull: true
 			},
 			createdAt: {
 				allowNull: false,

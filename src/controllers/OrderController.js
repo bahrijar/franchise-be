@@ -1,6 +1,21 @@
 const { Op } = require("sequelize");
+const midtransClient = require("midtrans-client");
+const { vaReqPayload, eWalletPayload } = require("../utils/payload");
 const { Item, Upload, Order, Brand, User, sequelize } = require("../models");
 const { getPagination, getPagingData, modelIncludes } = require("../utils");
+const { PAYMENT_GATEWAY_METHODS } = require("../constants/midtrans");
+
+const coreApi = new midtransClient.CoreApi({
+	isProduction: false,
+	serverKey: process.env.MIDTRANS_SERVER_KEY,
+	clientKey: process.env.MIDTRANS_CLIENT_KEY,
+});
+
+const apiClient = new midtransClient.Snap({
+	isProduction: false,
+	serverKey: process.env.MIDTRANS_SERVER_KEY,
+	clientKey: process.env.MIDTRANS_CLIENT_KEY,
+});
 
 class OrderController {
 	static async findAll(req, res) {
@@ -179,6 +194,44 @@ class OrderController {
 			await t.rollback();
 			res.status(500).json({ message: error.message, data: null });
 		}
+	}
+
+	static async payment(req, res) {
+		// Create Core API instance
+		try {
+			let resPg;
+			let paymentMethod = "bank_transfer";
+
+			switch (paymentMethod) {
+				case PAYMENT_GATEWAY_METHODS.QRIS:
+					resPg = await coreApi.charge(eWalletPayload(100000, "gopay"));
+					break;
+				case PAYMENT_GATEWAY_METHODS.BANK_TRANSFER:
+					resPg = await coreApi.charge(vaReqPayload(100000, "bni"));
+					break;
+				default:
+					throw new Error("Invalid payment method");
+			}
+
+			res.status(200).json(resPg);
+
+		} catch (error) {
+			res.status(500).json({ message: error.message, data: null });
+		}
+	}
+
+	static async paymentStatus(req, res) {
+		// Create Core API instance
+		try {
+			const data = await apiClient.transaction.status(req.params.id);
+			res.status(200).json(data);
+		} catch (error) {
+			res.status(500).json({ message: error.message, data: null });
+		}
+	}
+
+	static async paymentCallback(req, res) {
+		
 	}
 }
 
