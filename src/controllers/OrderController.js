@@ -1,9 +1,21 @@
 const { Op } = require("sequelize");
 const midtransClient = require("midtrans-client");
 const { vaReqPayload, eWalletPayload } = require("../utils/payload");
-const { Item, Upload, Order, Brand, User, sequelize } = require("../models");
+const {
+	Item,
+	Upload,
+	Order,
+	Brand,
+	User,
+	GlobalSetting,
+	sequelize,
+} = require("../models");
 const { getPagination, getPagingData, modelIncludes } = require("../utils");
-const { PAYMENT_GATEWAY_METHODS } = require("../constants/midtrans");
+const {
+	PAYMENT_GATEWAY_METHODS,
+	MIDTRANS_VA_CHARGE,
+} = require("../constants/midtrans");
+const { ORDER_STATUS, PLATFORM_BALANCE } = require("../constants/global");
 
 const coreApi = new midtransClient.CoreApi({
 	isProduction: false,
@@ -89,6 +101,8 @@ class OrderController {
 					"ItemId",
 					"price",
 					"statusPayment",
+					"status",
+					"trxId",
 					"createdAt",
 					"updatedAt",
 					"deletedAt",
@@ -109,11 +123,33 @@ class OrderController {
 	}
 
 	static async findOne(req, res) {
+		const t = await sequelize.transaction();
 		try {
 			const { populate } = req.query;
 			const { id } = req.params;
 
-			const include = modelIncludes(populate, sequelize);
+			let includes = [];
+
+			if (populate === "*") {
+				includes = [
+					{
+						model: Item,
+						include: [
+							{
+								model: Brand,
+								include: [Upload],
+							},
+							User,
+							Upload,
+						],
+					},
+					{
+						model: User,
+					},
+				];
+			} else {
+				includes = modelIncludes(populate, sequelize, filters);
+			}
 
 			const _res = await Order.findOne({
 				where: { id },
@@ -121,15 +157,23 @@ class OrderController {
 					"id",
 					"UserId",
 					"ItemId",
+					"trxId",
 					"price",
 					"statusPayment",
+					"status",
 					"createdAt",
 					"updatedAt",
 				],
-				include: include,
+				include: includes,
+				transaction: t,
 			});
+
+			const logs = await apiClient.transaction.status(_res.trxId);
+
 			if (_res !== null) {
-				res.status(200).json({ message: "OK", data: _res });
+				res
+					.status(200)
+					.json({ message: "OK", data: { ..._res.dataValues, logs } });
 			} else {
 				throw new Error("Order not found");
 			}
@@ -142,18 +186,53 @@ class OrderController {
 		const t = await sequelize.transaction();
 
 		try {
-			const { userId, itemId, price, statusPayment } = req.body;
+			let resPg;
+			const {
+				userId,
+				itemId,
+				price,
+				statusPayment,
+				paymentMethod,
+				paymentChannel,
+				fee,
+			} = req.body;
 
 			const obj = {
 				UserId: userId,
 				ItemId: itemId,
 				price,
+				fee,
 				statusPayment,
 			};
 
-			const _res = await Order.create(obj, { transaction: t });
+			const totalPrice = parseInt(price || 0) + parseInt(fee || 0);
+
+			switch (paymentMethod) {
+				case PAYMENT_GATEWAY_METHODS.QRIS:
+					resPg = await coreApi.charge(
+						eWalletPayload(totalPrice, paymentChannel)
+					);
+					break;
+				case PAYMENT_GATEWAY_METHODS.BANK_TRANSFER:
+					resPg = await coreApi.charge(
+						vaReqPayload(totalPrice, paymentChannel)
+					);
+					break;
+				default:
+					throw new Error("Invalid payment method");
+			}
+
+			const _res = await Order.create(
+				{
+					...obj,
+					trxId: resPg.order_id,
+				},
+				{ transaction: t }
+			);
 			await t.commit();
-			res.status(200).json({ message: "OK", data: _res });
+			res
+				.status(200)
+				.json({ message: "OK", data: { ..._res.dataValues, logs: resPg } });
 		} catch (error) {
 			await t.rollback();
 			res.status(500).json({ message: error.message, data: null });
@@ -164,14 +243,41 @@ class OrderController {
 		const t = await sequelize.transaction();
 
 		try {
+			let _res;
 			const { id } = req.params;
-			const { statusPayment } = req.body;
+			const { status } = req.body;
 
-			const obj = {
-				statusPayment,
-			};
+			const order = await Order.findOne({
+				attributes: ["id", "UserId", "ItemId", "trxId", "price", "fee"],
+				include: [Item],
+				where: { id },
+				transaction: t,
+			});
 
-			const _res = await Order.update(obj, { where: { id }, transaction: t });
+			const sellerId = order.Item.UserId;
+			const buyerId = order.UserId;
+
+			const seller = await User.findOne({ where: { id: sellerId } });
+			const buyer = await User.findOne({ where: { id: buyerId } });
+
+			if (status === "Terdaftar") {
+				_res = await Order.update(
+					{ status: "Terdaftar" },
+					{ where: { id }, transaction: t }
+				);
+				await User.update({
+					balance: seller.balance + order.price
+				});
+			} else {
+				_res = await Order.update(
+					{ status: "Dibatalkan" },
+					{ where: { id }, transaction: t }
+				);
+				await User.update({
+					balance: buyer.balance + order.price,
+				});
+			}
+
 			await t.commit();
 			res.status(200).json({ message: "OK", data: _res });
 		} catch (error) {
@@ -196,42 +302,90 @@ class OrderController {
 		}
 	}
 
-	static async payment(req, res) {
-		// Create Core API instance
+	static async orderCallback(req, res) {
+		const t = await sequelize.transaction();
 		try {
-			let resPg;
-			let paymentMethod = "bank_transfer";
+			const notificationJson = req.body;
+			const _resCallback = await coreApi.transaction.notification(
+				notificationJson
+			);
 
-			switch (paymentMethod) {
-				case PAYMENT_GATEWAY_METHODS.QRIS:
-					resPg = await coreApi.charge(eWalletPayload(100000, "gopay"));
-					break;
-				case PAYMENT_GATEWAY_METHODS.BANK_TRANSFER:
-					resPg = await coreApi.charge(vaReqPayload(100000, "bni"));
-					break;
-				default:
-					throw new Error("Invalid payment method");
+			let globalSetting = await GlobalSetting.findAll({
+				attributes: ["id", "midtrans_fee", "platform_balance"],
+			});
+
+			if (globalSetting.length === 0) {
+				globalSetting = await GlobalSetting.create(
+					{
+						platform_balance: PLATFORM_BALANCE,
+						midtrans_fee: MIDTRANS_VA_CHARGE,
+					},
+					{
+						transaction: t,
+					}
+				);
+			} else {
+				globalSetting = globalSetting[0];
 			}
 
-			res.status(200).json(resPg);
+			const order = await Order.findOne({
+				attributes: ["id", "UserId", "ItemId", "trxId", "price", "fee", 'status'],
+				include: [User],
+				where: { trxId: _resCallback.order_id },
+				transaction: t,
+			});
 
+			let resOrder = null;
+
+			// FEE gabungan antara fee midtrans + fee buka franchise
+
+			switch (_resCallback.transaction_status) {
+				case "settlement":
+					if (order.status !== ORDER_STATUS.cancel || order.status !== ORDER_STATUS.expired || order.status !== ORDER_STATUS.settlement) {
+						resOrder = await Order.update(
+							{ status: ORDER_STATUS.settlement },
+							{ where: { trxId: _resCallback.order_id }, transaction: t }
+						);
+						await GlobalSetting.update(
+							{
+								platform_balance:
+									globalSetting.platform_balance +
+									parseInt(order.price) +
+									parseInt(order.fee),
+							},
+							{ where: { id: globalSetting.id }, transaction: t }
+						);
+					}
+					break;
+				case "pending":
+					resOrder = await Order.update(
+						{ status: ORDER_STATUS.pending },
+						{ where: { trxId: _resCallback.order_id }, transaction: t }
+					);
+					break;
+				// When time is expired
+				case "expire":
+					resOrder = await Order.update(
+						{ status: ORDER_STATUS.expired },
+						{ where: { trxId: _resCallback.order_id }, transaction: t }
+					);
+					break;
+				// Cancel when pending
+				case "cancel":
+					resOrder = await Order.update(
+						{ status: ORDER_STATUS.cancel },
+						{ where: { trxId: _resCallback.order_id }, transaction: t }
+					);
+					break;
+				default:
+					break;
+			}
+			t.commit();
+			res.status(200).json({ message: "OK", data: resOrder });
 		} catch (error) {
-			res.status(500).json({ message: error.message, data: null });
+			t.rollback();
+			res.status(200).json({ message: error.message, data: null });
 		}
-	}
-
-	static async paymentStatus(req, res) {
-		// Create Core API instance
-		try {
-			const data = await apiClient.transaction.status(req.params.id);
-			res.status(200).json(data);
-		} catch (error) {
-			res.status(500).json({ message: error.message, data: null });
-		}
-	}
-
-	static async paymentCallback(req, res) {
-		
 	}
 }
 

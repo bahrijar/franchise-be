@@ -33,6 +33,23 @@ module.exports = {
 				type: Sequelize.INTEGER,
 				allowNull: true
 			},
+			balance: {
+				type: Sequelize.BIGINT,
+				allowNull: false,
+				defaultValue: 0
+			},
+			bank_account: {
+				type: Sequelize.STRING,
+				allowNull: true,
+			},
+			bank_name: {
+				type: Sequelize.STRING,
+				allowNull: true,
+			},
+			legal_number: {
+				type: Sequelize.STRING,
+				allowNull: true
+			},
 			createdAt: {
 				allowNull: false,
 				type: Sequelize.DATE,

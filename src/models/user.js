@@ -23,7 +23,11 @@ module.exports = (sequelize, DataTypes) => {
 			email: DataTypes.STRING,
 			password: DataTypes.STRING,
 			phoneNumber: DataTypes.STRING,
+			legal_number: DataTypes.STRING,
 			role: DataTypes.STRING,
+			bank_account: DataTypes.STRING,
+			bank_name: DataTypes.STRING,
+			balance: DataTypes.BIGINT,
 			imageId: DataTypes.INTEGER,
 		},
 		{

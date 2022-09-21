@@ -21,8 +21,9 @@ module.exports = (sequelize, DataTypes) => {
 			UserId: DataTypes.INTEGER,
 			ItemId: DataTypes.INTEGER,
 			price: DataTypes.INTEGER,
+			fee: DataTypes.INTEGER,
 			statusPayment: DataTypes.ENUM("cicilan", "dp", "cash"),
-			status: DataTypes.ENUM("Pengajuan Diproses", "Terdaftar", "Dibatalkan"),
+			status: DataTypes.ENUM("Menunggu Pembayaran", "Pengajuan Diproses", "Terdaftar", "Dibatalkan", "Kedaluwarsa"),
 		},
 		{
 			sequelize,

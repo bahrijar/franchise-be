@@ -23,6 +23,12 @@ module.exports = {
 			price: {
 				allowNull: false,
 				type: Sequelize.INTEGER,
+				defaultValue: 0,
+			},
+			fee: {
+				allowNull: false,
+				type: Sequelize.INTEGER,
+				defaultValue: 0,
 			},
 			statusPayment: {
 				allowNull: false,
@@ -30,8 +36,14 @@ module.exports = {
 			},
 			status: {
 				allowNull: false,
-				type: Sequelize.ENUM("Pengajuan Diproses", "Terdaftar", "Dibatalkan"),
-				defaultValue: "Pengajuan Diproses",
+				type: Sequelize.ENUM(
+					"Menunggu Pembayaran",
+					"Pengajuan Diproses",
+					"Terdaftar",
+					"Dibatalkan",
+					"Kedaluwarsa"
+				),
+				defaultValue: "Menunggu Pembayaran",
 			},
 			createdAt: {
 				allowNull: false,
