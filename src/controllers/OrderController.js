@@ -159,6 +159,7 @@ class OrderController {
 					"ItemId",
 					"trxId",
 					"price",
+					"fee",
 					"statusPayment",
 					"status",
 					"createdAt",
