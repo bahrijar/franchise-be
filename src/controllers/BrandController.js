@@ -72,7 +72,7 @@ class BrandController {
 				where: {
 					id,
 				},
-				transaction: t
+				transaction: t,
 			});
 
 			if (req.currentUser) {
@@ -89,10 +89,12 @@ class BrandController {
 
 			if (_res !== null) {
 				res.status(200).json({ message: "OK", data: _res });
+				await t.commit();
 			} else {
 				throw new Error("Brand not found");
 			}
 		} catch (error) {
+			await t.rollback();
 			res.status(500).json({ message: error.message, data: null });
 		}
 	}
