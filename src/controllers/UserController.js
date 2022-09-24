@@ -37,7 +37,7 @@ class UserController {
 					},
 					process.env.ACCESS_TOKEN_SECRET
 				);
-				t.commit();
+				await t.commit();
 				res.status(200).json({
 					message: "OK",
 					jwt: accessToken,
