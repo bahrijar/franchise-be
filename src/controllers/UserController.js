@@ -167,49 +167,52 @@ class UserController {
 
 			data = JSON.parse(data);
 
-			const user = await User.findOne({
+			await User.findOne({
 				where: { id },
-			});
-
-			if (req.file) {
-				if (user.imageId !== null) {
-					await Upload.update(
-						{
-							path: req.file.path.replace(/\\/g, "/"),
-							filename: req.file.filename,
-						},
-						{
-							where: {
-								id: user.imageId,
-							},
-							transaction: t,
+			})
+				.then(async (result) => {
+					if (req.file) {
+						if (result.imageId !== null) {
+							await Upload.update(
+								{
+									path: req.file.path.replace(/\\/g, "/"),
+									filename: req.file.filename,
+								},
+								{
+									where: {
+										id: result.imageId,
+									},
+									transaction: t,
+								}
+							);
+						} else {
+							const _resUpload = await Upload.create(
+								{
+									path: req.file.path.replace(/\\/g, "/"),
+									filename: req.file.filename,
+								},
+								{ transaction: t }
+							);
+							data = {
+								...data,
+								imageId: _resUpload.id,
+							};
 						}
-					);
-				} else {
-					const _resUpload = await Upload.create(
-						{
-							path: req.file.path.replace(/\\/g, "/"),
-							filename: req.file.filename,
-						},
-						{ transaction: t }
-					);
-					data = {
-						...data,
-						imageId: _resUpload.id,
-					};
-				}
-			}
+					}
+					const _res = await User.update(data, {
+						where: { id },
+						transaction: t,
+					});
 
-			const _res = await User.update(data, {
-				where: { id },
-				transaction: t,
-			});
-
-			await t.commit();
-			res.status(200).json({
-				message: "OK",
-				data: _res,
-			});
+					await t.commit();
+					res.status(200).json({
+						message: "OK",
+						data: _res,
+					});
+				})
+				.catch((err) => {
+					throw new Error(err);
+				});
 		} catch (error) {
 			await t.rollback();
 			res.status(500).json({ message: error.message, data: null });
