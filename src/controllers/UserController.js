@@ -160,16 +160,16 @@ class UserController {
 	}
 
 	static async update(req, res) {
+		console.log("@@@@@@@@@@@ REQ FILE UPDATE", req.file);
+		// console.log("@@@@@@@@@@@ REQ DATA UPDATE", data);
+		// console.log("@@@@@@@@@@@ REQ", req);
+
 		const t = await sequelize.transaction();
 		try {
 			const { id } = req.params;
 			let { data } = req.body;
 
 			data = JSON.parse(data);
-
-			console.log('@@@@@@@@@@@ REQ FILE UPDATE', req.file);
-			console.log('@@@@@@@@@@@ REQ DATA UPDATE', data);
-			console.log('@@@@@@@@@@@ REQ', req);
 
 			await User.findOne({
 				where: { id },
