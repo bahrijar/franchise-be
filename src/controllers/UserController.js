@@ -167,6 +167,10 @@ class UserController {
 
 			data = JSON.parse(data);
 
+			console.log('@@@@@@@@@@@ REQ FILE UPDATE', req.file);
+			console.log('@@@@@@@@@@@ REQ DATA UPDATE', data);
+			console.log('@@@@@@@@@@@ REQ', req);
+
 			await User.findOne({
 				where: { id },
 			})
