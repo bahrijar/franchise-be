@@ -1,5 +1,5 @@
 const { Op } = require("sequelize");
-const { Brand, Upload, BrandWishlist, sequelize } = require("../models");
+const { Brand, Upload, User, BrandWishlist, sequelize } = require("../models");
 const {
 	getPagination,
 	getPagingData,
@@ -176,6 +176,13 @@ class BrandController {
 						slug: convertToSlug(data.name),
 					};
 				}
+			}
+
+			if (data.hasOwnProperty("legal_number")) {
+				await User.update(
+					{ legal_number: data.legal_number },
+					{ where: { id: brand.UserId }, transaction: t }
+				);
 			}
 
 			if (req.file) {
