@@ -4,6 +4,7 @@ const routesUsers = require("./user");
 const routesBrands = require("./brand");
 const routesOrders = require("./order");
 const routesWishlist = require("./brandwishlist");
+const routesGlobalSettings = require("./globalsetting");
 const route = require("express").Router();
 
 route.get("/", (req, res) => {
@@ -16,6 +17,8 @@ route.use("/users", routesUsers);
 route.use("/brands", routesBrands);
 route.use("/orders", routesOrders);
 route.use("/wishlist", routesWishlist);
+route.use("/global-settings", routesGlobalSettings);
+
 
 // Report routes
 const ReportController = require("../controllers/ReportController");

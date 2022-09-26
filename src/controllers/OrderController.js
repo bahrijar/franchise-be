@@ -381,11 +381,11 @@ class OrderController {
 				default:
 					break;
 			}
-			t.commit();
+			await t.commit();
 			res.status(200).json({ message: "OK", data: resOrder });
 		} catch (error) {
-			t.rollback();
-			res.status(200).json({ message: error.message, data: null });
+			await t.rollback();
+			res.status(500).json({ message: error.message, data: null });
 		}
 	}
 }
