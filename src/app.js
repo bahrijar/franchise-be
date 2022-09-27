@@ -32,7 +32,7 @@ app.use((req, res, next) => {
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 app.get("/", (req, res) => {
-	res.status(200).send("BUKA FRANCHISE SERVICE");
+	res.status(404).send("BUKA FRANCHISE SERVICE");
 });
 
 app.use("/api", authenticatedAccessToken, routes);
