@@ -84,4 +84,10 @@ const convertToSlug = (text) => {
 	);
 };
 
-module.exports = { getPagination, getPagingData, modelIncludes, convertToSlug };
+module.exports = {
+	getPagination,
+	getPagingData,
+	modelIncludes,
+	convertToSlug,
+	generateUID,
+};

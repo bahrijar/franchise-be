@@ -1,5 +1,5 @@
 const { Op } = require("sequelize");
-const { Item, Upload, sequelize } = require("../models");
+const { Item, Upload, sequelize, Sequelize, Order } = require("../models");
 const { getPagination, getPagingData, modelIncludes } = require("../utils");
 
 class ItemController {
@@ -147,8 +147,8 @@ class ItemController {
 
 						data = {
 							...data,
-							imageId: _resUpload.id
-						}
+							imageId: _resUpload.id,
+						};
 					}
 				} else {
 					const _resUpload = await Upload.create(
@@ -190,6 +190,82 @@ class ItemController {
 			res.status(200).json({ message: "OK", data: _res });
 		} catch (error) {
 			await t.rollback();
+			res.status(500).json({ message: error.message, data: null });
+		}
+	}
+
+	static async findAllMostSold(req, res) {
+		try {
+			const { page, pageSize, q, sort, direction } =
+				req.query;
+			const { limit, offset } = getPagination(page, pageSize);
+
+			let where = {};
+			let order = [];
+
+			if (req.currentUser) {
+				where = {
+					...where,
+					[Op.and]: [
+						{
+							UserId: req.currentUser.id,
+						},
+						sequelize.where(
+							Sequelize.literal(
+								`(select COUNT(*) FROM "Orders" AS "Order" WHERE "Order"."ItemId" = "Item"."id" AND "Order"."status" = 'Terdaftar')`
+							),
+							">",
+							0
+						),
+					],
+				};
+			}
+
+			if (q) {
+				where = {
+					...where,
+					[Op.and]: [
+						{
+							[Op.or]: {
+								name: { [Op.iLike]: `%${search}%` },
+							},
+						},
+					],
+				};
+			}
+
+			if (sort && direction) {
+				order = [...order, [sort, direction]];
+			}
+
+			const items = await Item.findAndCountAll({
+				where,
+				include: [
+					{
+						model: Order,
+						attributes: [],
+					},
+					Upload,
+				],
+				attributes: {
+					include: [
+						[
+							Sequelize.literal(
+								`(select COUNT(*) FROM "Orders" AS "Order" WHERE "Order"."ItemId" = "Item"."id" AND "Order"."status" = 'Terdaftar')`
+							),
+							"OrderCount",
+						],
+					],
+				},
+				limit,
+				offset,
+				order: [[sequelize.literal('"OrderCount"'), "DESC"]],
+				distinct: true,
+			});
+
+			const _res = getPagingData(items, page, limit);
+			res.status(200).json(_res);
+		} catch (error) {
 			res.status(500).json({ message: error.message, data: null });
 		}
 	}

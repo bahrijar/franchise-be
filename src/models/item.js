@@ -12,7 +12,7 @@ module.exports = (sequelize, DataTypes) => {
 			Item.belongsTo(models.User);
 			Item.belongsTo(models.Brand);
 			Item.belongsTo(models.Upload, { foreignKey: "imageId" });
-			Item.belongsToMany(models.User, { through: models.Order });
+			Item.hasMany(models.Order);
 		}
 	}
 	Item.init(

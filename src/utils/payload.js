@@ -1,11 +1,11 @@
-const { v4: uuidv4 } = require("uuid");
+const { generateUID } = require('.');
 const { MIDTRANS_VA_BANK_TRANSFER, MIDTRANS_VA_PAYMENT_CHANNEL, MIDTRANS_QRIS_PAYMENT_CHANNEL, MIDTRANS_QRIS } = require("../constants/midtrans");
 
 const vaReqPayload = (amount, paymentChannel) => {
 	const payload = {
 		payment_type: "bank_transfer",
 		transaction_details: {
-			order_id: `tx-va_${uuidv4()}`,
+			order_id: `tx-va_${generateUID()}`,
 			gross_amount: amount,
 		},
 	};
@@ -33,7 +33,7 @@ const eWalletPayload = (amount, paymentChannel) => {
 	const payload = {
 		payment_type: "qris",
 		transaction_details: {
-			order_id: `tx-qris_${uuidv4()}`,
+			order_id: `tx-qris_${generateUID()}`,
 			gross_amount: amount,
 		},
 	};

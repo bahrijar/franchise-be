@@ -12,7 +12,7 @@ module.exports = (sequelize, DataTypes) => {
 			// define association here
 			User.hasMany(models.Item);
 			User.hasOne(models.Brand);
-			User.belongsToMany(models.Item, { through: models.Order });
+			User.hasMany(models.Order);
 			User.belongsTo(models.Upload, { foreignKey: "imageId" });
 			User.hasMany(models.BrandWishlist);
 		}
