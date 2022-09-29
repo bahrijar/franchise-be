@@ -5,7 +5,7 @@ const { getPagination, getPagingData, modelIncludes } = require("../utils");
 class ItemController {
 	static async findAll(req, res) {
 		try {
-			const { page, pageSize, q, sort, direction, populate, userId } =
+			const { page, pageSize, q, sort, direction, populate, userId, filters } =
 				req.query;
 			const { limit, offset } = getPagination(page, pageSize);
 
@@ -33,7 +33,32 @@ class ItemController {
 				order = [...order, [sort, direction]];
 			}
 
-			const include = modelIncludes(populate, sequelize);
+			// col ini dibuat untuk filter ke table parent, dalam hal ini adalah Order
+			if (filters && filters.hasOwnProperty("col")) {
+				let filterCols = [];
+				for (const key in filters) {
+					if (key === "col") {
+						for (const nestedKey in filters[key]) {
+							filterCols.push(
+								sequelize.where(
+									sequelize.cast(
+										sequelize.col(`Item.${nestedKey}`),
+										"varchar"
+									),
+									{ [Op.iLike]: `%${filters[key][nestedKey]}%` }
+								)
+							);
+						}
+					}
+				}
+
+				where = {
+					...where,
+					[Op.and]: filterCols,
+				};
+			}
+
+			const include = modelIncludes(populate, sequelize, filters);
 
 			const items = await Item.findAndCountAll({
 				include: include,

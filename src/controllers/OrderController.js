@@ -78,10 +78,28 @@ class OrderController {
 				includes = modelIncludes(populate, sequelize, filters);
 			}
 
-			if (buyerId) {
+			// col ini dibuat untuk filter ke table parent, dalam hal ini adalah Order
+			if (filters && filters.hasOwnProperty("col")) {
+				let filterCols = [];
+				for (const key in filters) {
+					if (key === 'col') {
+						for (const nestedKey in filters[key]) {
+							filterCols.push(
+								sequelize.where(
+									sequelize.cast(
+										sequelize.col(`Order.${nestedKey}`),
+										"varchar"
+									),
+									{ [Op.iLike]: `%${filters[key][nestedKey]}%` }
+								)
+							);
+						}
+					}
+				}
+
 				where = {
 					...where,
-					UserId: buyerId,
+					[Op.and]: filterCols,
 				};
 			}
 
@@ -269,7 +287,7 @@ class OrderController {
 					{ where: { id }, transaction: t }
 				);
 				await User.update({
-					balance: seller.balance + order.price
+					balance: seller.balance + order.price,
 				});
 			} else {
 				_res = await Order.update(
@@ -332,7 +350,15 @@ class OrderController {
 			}
 
 			const order = await Order.findOne({
-				attributes: ["id", "UserId", "ItemId", "trxId", "price", "fee", 'status'],
+				attributes: [
+					"id",
+					"UserId",
+					"ItemId",
+					"trxId",
+					"price",
+					"fee",
+					"status",
+				],
 				include: [User],
 				where: { trxId: _resCallback.order_id },
 				transaction: t,
@@ -344,7 +370,11 @@ class OrderController {
 
 			switch (_resCallback.transaction_status) {
 				case "settlement":
-					if (order.status !== ORDER_STATUS.cancel || order.status !== ORDER_STATUS.expired || order.status !== ORDER_STATUS.settlement) {
+					if (
+						order.status !== ORDER_STATUS.cancel ||
+						order.status !== ORDER_STATUS.expired ||
+						order.status !== ORDER_STATUS.settlement
+					) {
 						resOrder = await Order.update(
 							{ status: ORDER_STATUS.settlement },
 							{ where: { trxId: _resCallback.order_id }, transaction: t }

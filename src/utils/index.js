@@ -1,3 +1,5 @@
+const { Op } = require("sequelize");
+
 const getPagination = (page, pageSize) => {
 	const limit = pageSize ? parseInt(pageSize) : 10;
 	const offset =
@@ -37,7 +39,6 @@ const modelIncludes = (populate, sequelize, filters = null) => {
 					if (idx === 0) {
 						model = y;
 					} else {
-						console.log(y, '@ysoa');
 						includes.push({
 							model: sequelize.models[y],
 						});
@@ -51,9 +52,21 @@ const modelIncludes = (populate, sequelize, filters = null) => {
 			};
 
 			if (filters && filters[model] !== undefined) {
+				let filterCols = [];
+				for (const key in filters[model]) {
+					filterCols.push(
+						sequelize.where(
+							sequelize.cast(sequelize.col(`${model}.${key}`), "varchar"),
+							{ [Op.iLike]: `%${filters[model][key]}%` }
+						)
+					);
+				}
+
 				resObj = {
 					...resObj,
-					where: filters[model]
+					where: {
+						[Op.and]: filterCols
+					}
 				}
 			}
 
