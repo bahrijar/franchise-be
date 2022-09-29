@@ -11,6 +11,7 @@ module.exports = (sequelize, DataTypes) => {
 			// define association here
 			Upload.hasMany(models.Brand, { foreignKey: "imageId" });
 			Upload.hasMany(models.Item, { foreignKey: "imageId" });
+			Upload.hasMany(models.Withdraw, { foreignKey: "imageId" });
 		}
 	}
 	Upload.init(

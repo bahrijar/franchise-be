@@ -82,7 +82,7 @@ class OrderController {
 			if (filters && filters.hasOwnProperty("col")) {
 				let filterCols = [];
 				for (const key in filters) {
-					if (key === 'col') {
+					if (key === "col") {
 						for (const nestedKey in filters[key]) {
 							filterCols.push(
 								sequelize.where(
@@ -275,28 +275,42 @@ class OrderController {
 				transaction: t,
 			});
 
+			console.log(order, "@orderr");
+
 			const sellerId = order.Item.UserId;
 			const buyerId = order.UserId;
 
-			const seller = await User.findOne({ where: { id: sellerId } });
-			const buyer = await User.findOne({ where: { id: buyerId } });
+			const seller = await User.findOne({
+				where: { id: sellerId },
+				transaction: t,
+			});
+			const buyer = await User.findOne({
+				where: { id: buyerId },
+				transaction: t,
+			});
 
 			if (status === "Terdaftar") {
 				_res = await Order.update(
 					{ status: "Terdaftar" },
 					{ where: { id }, transaction: t }
 				);
-				await User.update({
-					balance: seller.balance + order.price,
-				});
+				await User.update(
+					{
+						balance: seller.balance + order.price,
+					},
+					{ where: { id: seller.id }, transaction: t }
+				);
 			} else {
 				_res = await Order.update(
 					{ status: "Dibatalkan" },
 					{ where: { id }, transaction: t }
 				);
-				await User.update({
-					balance: buyer.balance + order.price,
-				});
+				await User.update(
+					{
+						balance: buyer.balance + order.price,
+					},
+					{ where: { id: buyer.id }, transaction: t }
+				);
 			}
 
 			await t.commit();

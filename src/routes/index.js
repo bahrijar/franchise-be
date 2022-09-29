@@ -3,6 +3,8 @@ const routesItems = require("./item");
 const routesUsers = require("./user");
 const routesBrands = require("./brand");
 const routesOrders = require("./order");
+const routesSummaries = require("./report");
+const routesWithdraw = require("./withdraw");
 const routesWishlist = require("./brandwishlist");
 const routesGlobalSettings = require("./globalsetting");
 const route = require("express").Router();
@@ -17,13 +19,8 @@ route.use("/users", routesUsers);
 route.use("/brands", routesBrands);
 route.use("/orders", routesOrders);
 route.use("/wishlist", routesWishlist);
+route.use("/summary", routesSummaries);
+route.use("/withdraws", routesWithdraw);
 route.use("/global-settings", routesGlobalSettings);
-
-
-// Report routes
-const ReportController = require("../controllers/ReportController");
-ReportController
-route.get("/summary/:userId", ReportController.dashboardSeller);
-route.get("/summary", ReportController.dashboardAdmin);
 
 module.exports = route;

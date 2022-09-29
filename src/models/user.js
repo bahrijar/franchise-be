@@ -15,6 +15,7 @@ module.exports = (sequelize, DataTypes) => {
 			User.hasMany(models.Order);
 			User.belongsTo(models.Upload, { foreignKey: "imageId" });
 			User.hasMany(models.BrandWishlist);
+			User.hasMany(models.Withdraw);
 		}
 	}
 	User.init(
