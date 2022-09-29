@@ -172,6 +172,7 @@ class OrderController {
 			const logs = await apiClient.transaction.status(_res.trxId);
 
 			if (_res !== null) {
+				await t.commit();
 				res
 					.status(200)
 					.json({ message: "OK", data: { ..._res.dataValues, logs } });
@@ -179,6 +180,7 @@ class OrderController {
 				throw new Error("Order not found");
 			}
 		} catch (error) {
+			await t.rollback();
 			res.status(500).json({ message: error.message, data: null });
 		}
 	}

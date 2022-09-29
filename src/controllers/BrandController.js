@@ -23,7 +23,7 @@ class BrandController {
 					[Op.and]: [
 						{
 							[Op.or]: {
-								name: { [Op.iLike]: `%${search}%` },
+								name: { [Op.iLike]: `%${q}%` },
 							},
 						},
 					],
