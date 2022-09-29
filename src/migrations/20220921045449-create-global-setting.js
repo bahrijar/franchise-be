@@ -9,7 +9,7 @@ module.exports = {
 				type: Sequelize.INTEGER,
 			},
 			platform_balance: {
-				type: Sequelize.BIGINT,
+				type: Sequelize.DECIMAL,
 				defaultValue: 0,
 			},
 			midtrans_fee: {
