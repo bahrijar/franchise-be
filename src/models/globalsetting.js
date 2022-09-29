@@ -14,7 +14,7 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   GlobalSetting.init({
-    platform_balance: DataTypes.BIGINT,
+    platform_balance: DataTypes.DECIMAL,
     midtrans_fee: DataTypes.BIGINT,
     customer_service: DataTypes.TEXT,
     terms_of_services: DataTypes.TEXT,
