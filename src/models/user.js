@@ -28,7 +28,7 @@ module.exports = (sequelize, DataTypes) => {
 			role: DataTypes.STRING,
 			bank_account: DataTypes.STRING,
 			bank_name: DataTypes.STRING,
-			balance: DataTypes.BIGINT,
+			balance: DataTypes.DECIMAL,
 			imageId: DataTypes.INTEGER,
 		},
 		{

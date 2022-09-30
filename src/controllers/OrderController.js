@@ -269,7 +269,15 @@ class OrderController {
 			const { status } = req.body;
 
 			const order = await Order.findOne({
-				attributes: ["id", "UserId", "ItemId", "trxId", "price", "fee"],
+				attributes: [
+					"id",
+					"UserId",
+					"ItemId",
+					"trxId",
+					"price",
+					"fee",
+					"status",
+				],
 				include: [Item],
 				where: { id },
 				transaction: t,
@@ -289,25 +297,32 @@ class OrderController {
 				transaction: t,
 			});
 
-			if (status === "Terdaftar") {
+			if (
+				status === ORDER_STATUS.registered &&
+				order.status === ORDER_STATUS.settlement
+			) {
 				_res = await Order.update(
-					{ status: "Terdaftar" },
+					{ status: ORDER_STATUS.registered },
 					{ where: { id }, transaction: t }
 				);
 				await User.update(
 					{
-						balance: seller.balance + order.price,
+						balance: parseInt(seller.balance) + parseInt(order.price),
 					},
 					{ where: { id: seller.id }, transaction: t }
 				);
-			} else {
+			}
+			if (
+				status === ORDER_STATUS.cancel &&
+				order.status === ORDER_STATUS.settlement
+			) {
 				_res = await Order.update(
-					{ status: "Dibatalkan" },
+					{ status: ORDER_STATUS.cancel },
 					{ where: { id }, transaction: t }
 				);
 				await User.update(
 					{
-						balance: buyer.balance + order.price,
+						balance: parseInt(buyer.balance) + parseInt(order.price),
 					},
 					{ where: { id: buyer.id }, transaction: t }
 				);

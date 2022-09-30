@@ -31,12 +31,12 @@ module.exports = {
 			},
 			imageId: {
 				type: Sequelize.INTEGER,
-				allowNull: true
+				allowNull: true,
 			},
 			balance: {
-				type: Sequelize.BIGINT,
+				type: Sequelize.DECIMAL,
 				allowNull: false,
-				defaultValue: 0
+				defaultValue: 0,
 			},
 			bank_account: {
 				type: Sequelize.STRING,
@@ -48,7 +48,7 @@ module.exports = {
 			},
 			legal_number: {
 				type: Sequelize.STRING,
-				allowNull: true
+				allowNull: true,
 			},
 			createdAt: {
 				allowNull: false,
