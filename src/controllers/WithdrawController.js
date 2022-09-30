@@ -123,6 +123,10 @@ class WithdrawController {
 				throw new Error("Insufficient balance");
 			}
 
+			if (amount < 50000) {
+				throw new Error("Minimal withdrawal 50.000");
+			}
+
 			const obj = {
 				trxId: `tx-wd_${generateUID()}`,
 				amount: parseInt(amount),
