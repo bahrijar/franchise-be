@@ -127,6 +127,10 @@ class WithdrawController {
 				throw new Error("Minimal withdrawal 50.000");
 			}
 
+			if (user.bank_name === null || user.bank_account === null) {
+				throw new Error("Please update your bank account");
+			}
+
 			const obj = {
 				trxId: `tx-wd_${generateUID()}`,
 				amount: parseInt(amount),
