@@ -124,7 +124,7 @@ class WithdrawController {
 			}
 
 			if (amount < 50000) {
-				throw new Error("Minimal withdrawal 50.000");
+				throw new Error("Minimal Penarikan Rp 50.000");
 			}
 
 			if (user.bank_name === null || user.bank_account === null) {
