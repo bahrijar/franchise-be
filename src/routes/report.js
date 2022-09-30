@@ -3,6 +3,6 @@ const ReportController = require("../controllers/ReportController");
 ReportController;
 
 route.get("/", ReportController.dashboardAdmin);
-route.get("/:userId", ReportController.dashboardSeller);
+route.get("/seller", ReportController.dashboardSeller);
 
 module.exports = route;

@@ -6,10 +6,16 @@ class ReportController {
 		const t = await sequelize.transaction();
 
 		try {
-			const { userId } = req.params;
+			if (req.currentUser === null) {
+				throw new Error("Invalid bearer token");
+			}
+
+			if (req.currentUser.role !== "seller") {
+				throw new Error("Invalid authrization");
+			}
 
 			const products = await Item.findAll({
-				where: { UserId: userId },
+				where: { UserId: req.currentUser.id },
 				transaction: t,
 			});
 
@@ -18,18 +24,14 @@ class ReportController {
 					{
 						model: Item,
 						where: {
-							UserId: userId,
+							UserId: req.currentUser.id,
 						},
 					},
 				],
 				transaction: t,
 			});
 
-			let totalIncome = 0;
-
-			orders.forEach((element) => {
-				totalIncome += element.dataValues.price;
-			});
+			const user = await User.findOne({ where: { id: req.currentUser.id }, transaction: t });
 
 			await t.commit();
 
@@ -38,7 +40,7 @@ class ReportController {
 				data: {
 					totalProducts: products.length,
 					totalOrders: orders.length,
-					totalIncome: totalIncome,
+					totalIncome: user.balance,
 				},
 			});
 		} catch (error) {
