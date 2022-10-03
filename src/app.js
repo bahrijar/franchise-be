@@ -4,6 +4,7 @@ const express = require("express");
 const bodyParser = require("body-parser");
 const app = express();
 const routes = require("./routes");
+const cors = require("cors");
 
 const swaggerUi = require("swagger-ui-express");
 const swaggerDocument = require("./config/swagger.json");
@@ -11,6 +12,8 @@ const swaggerDocument = require("./config/swagger.json");
 const { multerMiddleware, authenticatedAccessToken } = require("./middlewares");
 
 const port = process.env.PORT || 3001;
+
+app.use(cors());
 
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
