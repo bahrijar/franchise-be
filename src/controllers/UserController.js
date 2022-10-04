@@ -70,6 +70,14 @@ class UserController {
 				{ transaction: t }
 			);
 
+			const accessToken = jwt.sign(
+				{
+					id: _res.id,
+					role: _res.role,
+				},
+				process.env.ACCESS_TOKEN_SECRET
+			);
+
 			if (role === "seller") {
 				const _resBrand = await Brand.create(
 					{ ...brand, UserId: _res.id, slug: convertToSlug(brand.name) },
@@ -84,6 +92,7 @@ class UserController {
 			await t.commit();
 			res.status(200).json({
 				message: "OK",
+				jwt: accessToken,
 				data: role === "seller" ? { ..._res.dataValues, Brand: brand } : _res,
 			});
 		} catch (error) {
