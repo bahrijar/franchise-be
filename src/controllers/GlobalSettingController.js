@@ -1,8 +1,5 @@
 const { MIDTRANS_VA_CHARGE } = require("../constants/midtrans");
-const {
-	GlobalSetting,
-	sequelize,
-} = require("../models");
+const { GlobalSetting, sequelize } = require("../models");
 
 class GlobalSettingController {
 	static async updateGlobalSetting(req, res) {
@@ -41,7 +38,7 @@ class GlobalSettingController {
 			if (globalSetting.length > 0) {
 				globalSetting = globalSetting[0];
 			} else {
-        globalSetting = null
+				globalSetting = null;
 			}
 
 			res.status(200).json({
@@ -73,7 +70,7 @@ class GlobalSettingController {
 
 			res.status(200).json({
 				message: "OK",
-				data: { midtransFee: globalSetting?.midtrans_fee || 0 },
+				data: globalSetting?.midtrans_fee || 0,
 			});
 			await t.commit();
 		} catch (error) {
@@ -100,7 +97,7 @@ class GlobalSettingController {
 
 			res.status(200).json({
 				message: "OK",
-				data: { faq: globalSetting?.faq || "" },
+				data: globalSetting?.faq || "",
 			});
 			await t.commit();
 		} catch (error) {
@@ -127,7 +124,7 @@ class GlobalSettingController {
 
 			res.status(200).json({
 				message: "OK",
-				data: { customer_service: globalSetting?.customer_service || "" },
+				data: globalSetting?.customer_service || "",
 			});
 			await t.commit();
 		} catch (error) {
@@ -154,7 +151,7 @@ class GlobalSettingController {
 
 			res.status(200).json({
 				message: "OK",
-				data: { terms_of_services: globalSetting?.terms_of_services || "" },
+				data: globalSetting?.terms_of_services || "",
 			});
 			await t.commit();
 		} catch (error) {
@@ -181,7 +178,7 @@ class GlobalSettingController {
 
 			res.status(200).json({
 				message: "OK",
-				data: { privacy_agreement: globalSetting?.privacy_agreement || "" },
+				data: globalSetting?.privacy_agreement || "",
 			});
 			await t.commit();
 		} catch (error) {
