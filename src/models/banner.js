@@ -12,6 +12,7 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       // define association here
       Banner.belongsTo(models.Upload, { foreignKey: "imageId" });
+      Banner.belongsTo(models.User, { foreignKey: "requestedSeller" });
     }
   }
   Banner.init({

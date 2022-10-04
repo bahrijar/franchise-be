@@ -14,6 +14,7 @@ module.exports = (sequelize, DataTypes) => {
 			User.hasOne(models.Brand);
 			User.hasMany(models.Order);
 			User.belongsTo(models.Upload, { foreignKey: "imageId" });
+			User.hasMany(models.Banner, { foreignKey: "requestedSeller" });
 			User.hasMany(models.BrandWishlist);
 			User.hasMany(models.Withdraw);
 		}
