@@ -61,12 +61,13 @@ class UserController {
 	static async register(req, res) {
 		const t = await sequelize.transaction();
 		try {
-			const { email, password, name, role, phoneNumber } = req.body;
+			const { email, password, name, role, phoneNumber, legal_number } =
+				req.body;
 
 			let { brand } = req.body;
 
 			const _res = await User.create(
-				{ email, password, name, role, phoneNumber },
+				{ email, password, name, role, phoneNumber, legal_number },
 				{ transaction: t }
 			);
 
