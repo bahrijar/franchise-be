@@ -412,7 +412,7 @@ class OrderController {
 						await GlobalSetting.update(
 							{
 								platform_balance:
-									globalSetting.platform_balance +
+									parseInt(globalSetting.platform_balance) +
 									parseInt(order.price) +
 									parseInt(order.fee),
 							},
