@@ -29,15 +29,37 @@ class WithdrawController {
 				for (const key in filters) {
 					if (key === "col") {
 						for (const nestedKey in filters[key]) {
-							filterCols.push(
-								sequelize.where(
-									sequelize.cast(
-										sequelize.col(`Withdraw.${nestedKey}`),
-										"varchar"
-									),
-									{ [Op.iLike]: `%${filters[key][nestedKey]}%` }
-								)
-							);
+							if (filters[key][nestedKey] === String(null)) {
+								filterCols.push(
+									sequelize.where(
+										sequelize.cast(
+											sequelize.col(`Withdraw.${nestedKey}`),
+											"varchar"
+										),
+										{ [Op.eq]: null }
+									)
+								);
+							} else if (isNaN(filters[key][nestedKey])) {
+								filterCols.push(
+									sequelize.where(
+										sequelize.cast(
+											sequelize.col(`Withdraw.${nestedKey}`),
+											"varchar"
+										),
+										{ [Op.iLike]: `%${filters[key][nestedKey]}%` }
+									)
+								);
+							} else {
+								filterCols.push(
+									sequelize.where(
+										sequelize.cast(
+											sequelize.col(`Withdraw.${nestedKey}`),
+											"varchar"
+										),
+										{ [Op.eq]: filters[key][nestedKey] }
+									)
+								);
+							}
 						}
 					}
 				}
