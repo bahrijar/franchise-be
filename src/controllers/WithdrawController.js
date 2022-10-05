@@ -260,22 +260,23 @@ class WithdrawController {
 					data.status === WITHDRAW_STATUS.success &&
 					withdraw.status === WITHDRAW_STATUS.process
 				) {
-					if (!req.file) {
-						throw new Error("Image cannot be empty");
-					}
+					let imageId = null;
+					if (req.file) {
+						const _resUpload = await Upload.create(
+							{
+								path: req.file.path.replace(/\\/g, "/"),
+								filename: req.file.filename,
+							},
+							{ transaction: t }
+						);
 
-					const _resUpload = await Upload.create(
-						{
-							path: req.file.path.replace(/\\/g, "/"),
-							filename: req.file.filename,
-						},
-						{ transaction: t }
-					);
+						imageId = _resUpload.id;
+					}
 
 					_res = await Withdraw.update(
 						{
 							status: WITHDRAW_STATUS.success,
-							imageId: _resUpload.id,
+							imageId: imageId,
 						},
 						{ where: { id: withdraw.id }, transaction: t }
 					);
