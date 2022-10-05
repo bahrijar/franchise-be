@@ -54,12 +54,22 @@ const modelIncludes = (populate, sequelize, filters = null) => {
 			if (filters && filters[model] !== undefined) {
 				let filterCols = [];
 				for (const key in filters[model]) {
-					filterCols.push(
-						sequelize.where(
-							sequelize.cast(sequelize.col(`${model}.${key}`), "varchar"),
-							{ [Op.iLike]: `%${filters[model][key]}%` }
-						)
-					);
+					console.log(isNaN(filters[model][key]));
+					if (isNaN(filters[model][key])) {
+						filterCols.push(
+							sequelize.where(
+								sequelize.cast(sequelize.col(`${model}.${key}`), "varchar"),
+								{ [Op.iLike]: `%${filters[model][key]}%` }
+							)
+						);
+					} else {
+						filterCols.push(
+							sequelize.where(
+								sequelize.cast(sequelize.col(`${model}.${key}`), "varchar"),
+								{ [Op.eq]: filters[model][key]}
+							)
+						);
+					}
 				}
 
 				resObj = {
