@@ -1,11 +1,13 @@
 const { Op } = require("sequelize");
 const { Upload, sequelize, Sequelize, Banner } = require("../models");
 const { getPagination, getPagingData, modelIncludes } = require("../utils");
+const moment = require("moment");
 
 class BannerController {
 	static async findAll(req, res) {
 		try {
-			const { page, pageSize, sort, direction, populate, filters } = req.query;
+			const { page, pageSize, sort, direction, populate, filters, isLive } =
+				req.query;
 			const { limit, offset } = getPagination(page, pageSize);
 
 			let where = {};
@@ -20,10 +22,12 @@ class BannerController {
 				let filterCols = [];
 				for (const key in filters) {
 					if (key === "col") {
-            for (const nestedKey in filters[key]) {
-              console.log('@asdadadsa', filters[key][nestedKey] === String(null));
-              if (filters[key][nestedKey] !== String(null)) {
-                filterCols.push(
+						for (const nestedKey in filters[key]) {
+							console.log(
+								filters[key][nestedKey] === String(null)
+							);
+							if (filters[key][nestedKey] !== String(null)) {
+								filterCols.push(
 									sequelize.where(
 										sequelize.cast(
 											sequelize.col(`Banner.${nestedKey}`),
@@ -32,8 +36,8 @@ class BannerController {
 										{ [Op.iLike]: `%${filters[key][nestedKey]}%` }
 									)
 								);
-              } else {
-                filterCols.push(
+							} else {
+								filterCols.push(
 									sequelize.where(
 										sequelize.cast(
 											sequelize.col(`Banner.${nestedKey}`),
@@ -42,8 +46,7 @@ class BannerController {
 										{ [Op.eq]: null }
 									)
 								);
-              }
-							
+							}
 						}
 					}
 				}
@@ -51,6 +54,27 @@ class BannerController {
 				where = {
 					...where,
 					[Op.and]: filterCols,
+				};
+			}
+
+			if (isLive === String(true)) {
+				let dateNow = moment().utcOffset(0);
+				dateNow.set({ hour: 0, minute: 0, second: 0, millisecond: 0 });
+				console.log(where);
+				where = {
+					...where,
+					[Op.and]: {
+						...where[Op.and],
+						startDate: {
+							[Op.lte]: dateNow.toISOString(),
+						},
+						endDate: {
+							[Op.gte]: dateNow.toISOString(),
+						},
+						publishedAt: {
+							[Op.ne]: null,
+						},
+					},
 				};
 			}
 
@@ -98,14 +122,14 @@ class BannerController {
 		try {
 			let { data } = req.body;
 
-      data = JSON.parse(data);
-      
-      if (!data.hasOwnProperty("requestedSeller")) {
-        data = {
-          ...data,
-          publishedAt: Date.now()
-        }
-      }
+			data = JSON.parse(data);
+
+			if (!data.hasOwnProperty("requestedSeller")) {
+				data = {
+					...data,
+					publishedAt: Date.now(),
+				};
+			}
 
 			if (!req.file) {
 				throw new Error("Image cannot be empty");
