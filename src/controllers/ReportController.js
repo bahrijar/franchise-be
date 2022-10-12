@@ -85,6 +85,8 @@ class ReportController {
 			res.status(500).json({ message: error.message, data: null });
 		}
 	}
+
+
 }
 
 module.exports = ReportController;

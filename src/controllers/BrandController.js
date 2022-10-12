@@ -38,7 +38,7 @@ class BrandController {
 			}
 
 			if (sort && direction) {
-				order = [...order, [sort, direction]];
+				order = [...order, [...sort.split("."), direction]];
 			}
 
 			const include = modelIncludes(populate, sequelize);

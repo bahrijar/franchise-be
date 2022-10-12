@@ -48,7 +48,7 @@ class OrderController {
 			let order = [];
 
 			if (sort && direction) {
-				order = [...order, [sort, direction]];
+				order = [...order, [...sort.split("."), direction]];
 			}
 
 			let includes = [];
@@ -110,6 +110,7 @@ class OrderController {
 			} else if (paranoid && paranoid === "false") {
 				isParanoid = false;
 			}
+
 
 			const orders = await Order.findAndCountAll({
 				include: includes,

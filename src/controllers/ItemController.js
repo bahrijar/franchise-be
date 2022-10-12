@@ -30,7 +30,7 @@ class ItemController {
 			}
 
 			if (sort && direction) {
-				order = [...order, [sort, direction]];
+				order = [...order, [...sort.split("."), direction]];
 			}
 
 			// col ini dibuat untuk filter ke table parent, dalam hal ini adalah Order
@@ -260,7 +260,7 @@ class ItemController {
 			}
 
 			if (sort && direction) {
-				order = [...order, [sort, direction]];
+				order = [...order, [...sort.split("."), direction]];
 			}
 
 			const items = await Item.findAndCountAll({

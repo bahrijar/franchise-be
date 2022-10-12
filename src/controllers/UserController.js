@@ -104,30 +104,39 @@ class UserController {
 
 	static async findAll(req, res) {
 		try {
-			const { page, pageSize, q, sort, direction, populate } = req.query;
+			const { page, pageSize, filters, sort, direction, populate } = req.query;
 			const { limit, offset } = getPagination(page, pageSize);
 
 			let where = {};
 			let order = [];
 
-			if (q) {
+			if (sort && direction) {
+				order = [...order, [...sort.split("."), direction]];
+			}
+
+			// col ini dibuat untuk filter ke table parent, dalam hal ini adalah Order
+			if (filters && filters.hasOwnProperty("col")) {
+				let filterCols = [];
+				for (const key in filters) {
+					if (key === "col") {
+						for (const nestedKey in filters[key]) {
+							filterCols.push(
+								sequelize.where(
+									sequelize.cast(sequelize.col(`User.${nestedKey}`), "varchar"),
+									{ [Op.iLike]: `%${filters[key][nestedKey]}%` }
+								)
+							);
+						}
+					}
+				}
+
 				where = {
 					...where,
-					[Op.and]: [
-						{
-							[Op.or]: {
-								name: { [Op.iLike]: `%${search}%` },
-							},
-						},
-					],
+					[Op.or]: filterCols,
 				};
 			}
 
-			if (sort && direction) {
-				order = [...order, [sort, direction]];
-			}
-
-			const include = modelIncludes(populate, sequelize);
+			const include = modelIncludes(populate, sequelize, filters);
 
 			const users = await User.findAndCountAll({
 				include: include,

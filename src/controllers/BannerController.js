@@ -14,7 +14,7 @@ class BannerController {
 			let order = [];
 
 			if (sort && direction) {
-				order = [...order, [sort, direction]];
+				order = [...order, [...sort.split("."), direction]];
 			}
 
 			// col ini dibuat untuk filter ke table parent, dalam hal ini adalah Order
