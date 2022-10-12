@@ -169,7 +169,7 @@ class ReportController {
 				attributes = [
 					[
 						sequelize.literal(`SUM("Order"."price" + "Order"."fee")`),
-						"totalOrder",
+						"y",
 					],
 					[sequelize.fn("date_trunc", "hour", sequelize.col("createdAt")), "x"],
 					[sequelize.literal(`COUNT(*)`), "totalData"],
