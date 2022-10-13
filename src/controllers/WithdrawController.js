@@ -253,6 +253,7 @@ class WithdrawController {
 					_res = await Withdraw.update(
 						{
 							status: WITHDRAW_STATUS.failed,
+							reason: data.reason || null
 						},
 						{ where: { id: withdraw.id }, transaction: t }
 					);
